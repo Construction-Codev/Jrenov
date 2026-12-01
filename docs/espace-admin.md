@@ -59,3 +59,23 @@ Sous le message, l'espace affiche l'identifiant et le serveur utilisés (jamais 
 - le serveur : une boîte encore chez Hostinger demande `..._IMAP_HOST=imap.hostinger.com` et `..._SMTP_HOST=smtp.hostinger.com`, sinon c'est `mail.infomaniak.com` par défaut.
 
 Puis redéployer.
+
+## Messagerie : fonctions
+
+- Dossiers Reçus, Envoyés, Archivés, Corbeille (les dossiers Archives et Corbeille sont créés dans la boîte au premier rangement s'ils n'existent pas).
+- Recherche (expéditeur, destinataire, objet, texte) dans le dossier affiché.
+- Message affiché avec sa mise en forme d'origine dans un cadre isolé (aucun script, images distantes masquées jusqu'au clic « Afficher les images »), ou en texte simple.
+- Pièces jointes reçues : aperçu des images et PDF, téléchargement des autres.
+- Répondre, Transférer (avec les pièces jointes d'origine), Archiver, Marquer non lu, Corbeille, Remettre en réception, Supprimer définitivement (depuis la corbeille).
+- Pièces jointes à l'envoi : 8 fichiers, 15 Mo chacun, 20 Mo au total. Elles passent par un stockage privé Supabase (`admin-mail-uploads`, créé automatiquement avec la clé secrète) puis sont supprimées après l'envoi. Si ce stockage est indisponible, l'envoi direct reste possible jusqu'à 4 Mo.
+- La liste se met à jour seule (vérification légère toutes les 30 s, et au retour dans l'application) ; le nombre de non lus s'affiche dans le titre.
+
+## Vitesse
+
+- Les fonctions du site tournent à Paris (`vercel.json`, région `cdg1`), près des serveurs mail.
+- L'accès admin est vérifié localement à partir du jeton de session (pas d'appel à Supabase à chaque page).
+- Un écran de chargement s'affiche aussitôt pendant la lecture de la boîte.
+
+## Installation de l'application
+
+Le manifeste et le service worker ne sont déclarés que dans `/admin` (portée `/admin/`). Les pages publiques n'ont ni manifeste ni service worker : aucun visiteur ne se voit proposer d'installer l'application.

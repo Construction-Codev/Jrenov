@@ -1,13 +1,40 @@
 /** Règles pures de l'espace e-mail (testées sans réseau). */
 
-export type FolderKind = "inbox" | "sent";
+export type FolderKind = "inbox" | "sent" | "archive" | "trash";
 
-export function folderFromParam(value: string | string[] | undefined): FolderKind {
-  return value === "envoyes" ? "sent" : "inbox";
+const FOLDER_PARAMS: Record<FolderKind, string> = { inbox: "reception", sent: "envoyes", archive: "archives", trash: "corbeille" };
+export const FOLDER_LABELS: Record<FolderKind, string> = { inbox: "Reçus", sent: "Envoyés", archive: "Archivés", trash: "Corbeille" };
+export const FOLDER_KINDS = Object.keys(FOLDER_PARAMS) as FolderKind[];
+
+export function folderFromParam(value: string | string[] | null | undefined): FolderKind {
+  const param = Array.isArray(value) ? value[0] : value;
+  return FOLDER_KINDS.find((kind) => FOLDER_PARAMS[kind] === param) ?? "inbox";
 }
 
 export function folderParam(kind: FolderKind): string {
-  return kind === "sent" ? "envoyes" : "reception";
+  return FOLDER_PARAMS[kind];
+}
+
+/** Recherche saisie : une ligne, 100 caractères, sans guillemets (IMAP SEARCH). */
+export function searchFromParam(value: string | string[] | null | undefined): string {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return (raw ?? "").replace(/[\u0000-\u001f\u007f"\\]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100);
+}
+
+export function forwardSubject(subject: string): string {
+  const clean = subject.replace(/[\r\n]+/g, " ").trim();
+  return /^(fwd?|tr)\s*:/i.test(clean) ? clean : `Tr: ${clean || "(sans objet)"}`;
+}
+
+export function forwardHeader(original: { from: string; to: string; subject: string; date: Date | null }, text: string): string {
+  const header = [
+    "---------- Message transféré ----------",
+    `De : ${original.from}`,
+    ...(original.date ? [`Date : ${formatDate(original.date)}`] : []),
+    `Objet : ${original.subject}`,
+    `À : ${original.to}`,
+  ];
+  return `\n\n${header.join("\n")}\n\n${text.replace(/\r\n?/g, "\n").trimEnd()}`;
 }
 
 export function pageFromParam(value: string | string[] | undefined): number {
@@ -60,16 +87,31 @@ export function parseRecipients(value: string, max = 10): string[] | null {
   return [...new Set(emails)];
 }
 
-/** Vercel limite le corps d'une requête à 4,5 Mo : on garde de la marge. */
-export const MAX_ATTACHMENTS = 5;
-export const MAX_ATTACHMENTS_BYTES = 4 * 1024 * 1024;
+/**
+ * Pièces jointes à l'envoi. Les fichiers passent par le stockage privé Supabase
+ * (le corps d'une requête Vercel est limité à 4,5 Mo) ; sans stockage, ils
+ * partent avec le formulaire, dans la limite de 4 Mo.
+ */
+export const MAX_ATTACHMENTS = 8;
+export const MAX_ATTACHMENT_BYTES = 15 * 1024 * 1024;
+export const MAX_ATTACHMENTS_BYTES = 20 * 1024 * 1024;
+export const DIRECT_ATTACHMENTS_BYTES = 4 * 1024 * 1024;
 
-export function checkAttachments(files: { name: string; size: number }[]): string | null {
+export function checkAttachments(files: { name: string; size: number }[], maxTotal = MAX_ATTACHMENTS_BYTES): string | null {
   const real = files.filter((file) => file.size > 0);
   if (real.length > MAX_ATTACHMENTS) return `${MAX_ATTACHMENTS} pièces jointes au maximum.`;
+  const big = real.find((file) => file.size > MAX_ATTACHMENT_BYTES);
+  if (big) return `« ${big.name.slice(0, 80)} » dépasse ${formatSize(MAX_ATTACHMENT_BYTES)}.`;
   const total = real.reduce((sum, file) => sum + file.size, 0);
-  if (total > MAX_ATTACHMENTS_BYTES) return "Les pièces jointes dépassent 4 Mo au total.";
+  if (total > maxTotal) return `Les pièces jointes dépassent ${formatSize(maxTotal)} au total.`;
   return null;
+}
+
+/** Types affichables dans le navigateur (aperçu) ; tout le reste est téléchargé. */
+const PREVIEWABLE = new Set(["image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf"]);
+
+export function isPreviewable(contentType: string | undefined): boolean {
+  return PREVIEWABLE.has((contentType ?? "").toLowerCase().split(";")[0].trim());
 }
 
 /** Nom de fichier sûr pour un en-tête Content-Disposition. */

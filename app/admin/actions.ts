@@ -5,8 +5,12 @@ import { redirect } from "next/navigation";
 import { checkAdmin, isAdmin } from "@/lib/admin/auth";
 import { createServiceClient, createSessionClient } from "@/lib/supabase/server";
 import { getMailboxConfig, isMailboxId } from "@/lib/admin/mailboxes";
-import { MailboxError, getMessage, sendMail } from "@/lib/admin/mail-client";
-import { buildReferences, checkAttachments, folderFromParam, parseRecipients, quoteOriginal, replySubject, uidFromParam } from "@/lib/admin/mail-format";
+import { MailboxError, applyOperation, getAllAttachments, getMessage, sendMail, type MessageOperation } from "@/lib/admin/mail-client";
+import {
+  DIRECT_ATTACHMENTS_BYTES, MAX_ATTACHMENTS, MAX_ATTACHMENT_BYTES, MAX_ATTACHMENTS_BYTES,
+  buildReferences, checkAttachments, folderFromParam, folderParam, parseRecipients, quoteOriginal, replySubject, uidFromParam,
+} from "@/lib/admin/mail-format";
+import { UPLOAD_BUCKET, cleanFilename, ensureBucket, parseUploadRefs, removeStaleUploads, storageName } from "@/lib/admin/uploads";
 import { checkRateLimit, getClientIp, rateLimitKey } from "@/lib/form-security/rate-limit";
 import { SITE_URL } from "@/lib/site";
 import { passwordProblem } from "@/lib/admin/password";
@@ -98,6 +102,49 @@ const ERRORS: Record<MailboxError["kind"], string> = {
   too_large: "Le message d'origine est trop volumineux.",
 };
 
+type Attachment = { filename: string; content: Buffer; contentType?: string };
+
+export type PreparedUploads = { ok: true; uploads: { path: string; token: string }[] } | { ok: false; error: string };
+
+/** Liens d'envoi signés pour déposer les pièces jointes avant l'envoi (au-delà de la limite d'un formulaire). */
+export async function prepareUploads(files: { name: string; size: number }[]): Promise<PreparedUploads> {
+  if (!(await isAdmin())) return { ok: false, error: "Session expirée. Reconnectez-vous." };
+  if (!Array.isArray(files) || files.length === 0) return { ok: true, uploads: [] };
+  const list = files.slice(0, MAX_ATTACHMENTS + 1).map((file) => ({ name: String(file?.name ?? ""), size: Number(file?.size) || 0 }));
+  const problem = checkAttachments(list);
+  if (problem) return { ok: false, error: problem };
+  const db = createServiceClient();
+  if (!db || !(await ensureBucket(db, MAX_ATTACHMENT_BYTES).catch(() => false))) return { ok: false, error: "storage_unavailable" };
+  await removeStaleUploads(db).catch(() => undefined);
+  const folder = crypto.randomUUID();
+  const uploads: { path: string; token: string }[] = [];
+  for (const [index, file] of list.entries()) {
+    const path = `out/${folder}/${index}-${storageName(file.name)}`;
+    const { data, error } = await db.storage.from(UPLOAD_BUCKET).createSignedUploadUrl(path);
+    if (error || !data) return { ok: false, error: "storage_unavailable" };
+    uploads.push({ path, token: data.token });
+  }
+  return { ok: true, uploads };
+}
+
+async function loadUploads(refs: { path: string; filename: string; contentType: string }[]): Promise<Attachment[] | string> {
+  if (!refs.length) return [];
+  const db = createServiceClient();
+  if (!db) return "Le stockage des pièces jointes est indisponible.";
+  const files: Attachment[] = [];
+  for (const ref of refs) {
+    const { data, error } = await db.storage.from(UPLOAD_BUCKET).download(ref.path);
+    if (error || !data) return `La pièce jointe « ${ref.filename} » est introuvable. Ajoutez-la à nouveau.`;
+    files.push({ filename: ref.filename, content: Buffer.from(await data.arrayBuffer()), contentType: ref.contentType });
+  }
+  return files;
+}
+
+async function removeUploads(paths: string[]): Promise<void> {
+  if (!paths.length) return;
+  await createServiceClient()?.storage.from(UPLOAD_BUCKET).remove(paths).catch(() => undefined);
+}
+
 export async function sendMessage(_prev: FormState, formData: FormData): Promise<FormState> {
   if (!(await isAdmin())) redirect("/admin/connexion");
   const box = text(formData, "box", 20);
@@ -105,6 +152,16 @@ export async function sendMessage(_prev: FormState, formData: FormData): Promise
   const config = getMailboxConfig(box);
   if (!config) return { error: "Cette boîte n'est pas encore configurée." };
 
+  const refs = parseUploadRefs(text(formData, "uploads", 10_000), MAX_ATTACHMENTS);
+  if (!refs) return { error: "Pièces jointes invalides. Ajoutez-les à nouveau." };
+  try {
+    return await send(box, config, formData, refs);
+  } finally {
+    await removeUploads(refs.map((ref) => ref.path));
+  }
+}
+
+async function send(box: string, config: NonNullable<ReturnType<typeof getMailboxConfig>>, formData: FormData, refs: { path: string; filename: string; contentType: string }[]): Promise<FormState> {
   const to = parseRecipients(text(formData, "to", 2000));
   const cc = parseRecipients(text(formData, "cc", 2000));
   if (!to || to.length === 0) return { error: "Destinataire invalide." };
@@ -113,16 +170,29 @@ export async function sendMessage(_prev: FormState, formData: FormData): Promise
   let body = text(formData, "text", 50_000).trim();
   if (!body) return { error: "Le message est vide." };
 
-  const files = formData.getAll("attachments").filter((value): value is File => value instanceof File && value.size > 0);
-  const attachmentError = checkAttachments(files);
-  if (attachmentError) return { error: attachmentError };
+  // Fichiers joints directement au formulaire (repli sans stockage, 4 Mo au total).
+  const direct = formData.getAll("attachments").filter((value): value is File => value instanceof File && value.size > 0);
+  const directError = checkAttachments(direct, DIRECT_ATTACHMENTS_BYTES);
+  if (directError) return { error: directError };
 
   let inReplyTo: string | undefined;
   let references: string[] | undefined;
   const replyUid = uidFromParam(text(formData, "replyUid", 12));
+  const forwardUid = uidFromParam(text(formData, "forwardUid", 12));
+  const folder = folderFromParam(text(formData, "folder", 20));
   try {
+    const uploaded = await loadUploads(refs);
+    if (typeof uploaded === "string") return { error: uploaded };
+    const attachments: Attachment[] = [
+      ...uploaded,
+      ...(await Promise.all(direct.map(async (file) => ({
+        filename: cleanFilename(file.name),
+        content: Buffer.from(await file.arrayBuffer()),
+        contentType: file.type || undefined,
+      })))),
+    ];
     if (replyUid) {
-      const original = await getMessage(config, folderFromParam(text(formData, "folder", 20)), replyUid);
+      const original = await getMessage(config, folder, replyUid);
       inReplyTo = original.messageId;
       references = buildReferences(original.references, original.messageId);
       subject = subject || replySubject(original.subject);
@@ -131,23 +201,40 @@ export async function sendMessage(_prev: FormState, formData: FormData): Promise
         body += quoteOriginal(original.text, sender ? `${sender.name || sender.address} <${sender.address}>` : "", original.date);
       }
     }
+    if (forwardUid && formData.get("forwardAttachments") === "on") {
+      const budget = MAX_ATTACHMENTS_BYTES - attachments.reduce((sum, file) => sum + file.content.length, 0);
+      attachments.push(...(await getAllAttachments(config, folder, forwardUid, Math.max(0, budget))));
+    }
     if (!subject) return { error: "Ajoutez un objet." };
-    await sendMail(config, {
-      to,
-      cc,
-      subject,
-      text: body,
-      inReplyTo,
-      references,
-      attachments: await Promise.all(files.map(async (file) => ({
-        filename: file.name.replace(/[\r\n"\\/]/g, "_").slice(0, 150) || "piece-jointe",
-        content: Buffer.from(await file.arrayBuffer()),
-        contentType: file.type || undefined,
-      }))),
-    });
+    if (attachments.reduce((sum, file) => sum + file.content.length, 0) > MAX_ATTACHMENTS_BYTES) {
+      return { error: "Les pièces jointes dépassent 20 Mo au total." };
+    }
+    await sendMail(config, { to, cc, subject, text: body, inReplyTo, references, attachments });
   } catch (error) {
-    if (error instanceof MailboxError) return { error: ERRORS[error.kind] };
+    if (error instanceof MailboxError) return { error: error.kind === "too_large" && forwardUid ? "Les pièces jointes du message d'origine sont trop lourdes pour être transférées." : ERRORS[error.kind] };
     return { error: "L'envoi a échoué. Réessayez." };
   }
   redirect(`/admin/${box}?envoye=1`);
+}
+
+const OPERATIONS: MessageOperation[] = ["archive", "trash", "restore", "delete", "unread"];
+const DONE: Record<MessageOperation, string> = { archive: "archive", trash: "corbeille", restore: "restaure", delete: "supprime", unread: "non-lu" };
+
+/** Archiver, mettre à la corbeille, restaurer, supprimer définitivement ou marquer non lu. */
+export async function messageOperation(formData: FormData): Promise<void> {
+  if (!(await isAdmin())) redirect("/admin/connexion");
+  const box = text(formData, "box", 20);
+  const operation = text(formData, "operation", 20) as MessageOperation;
+  const folder = folderFromParam(text(formData, "folder", 20));
+  const uid = uidFromParam(text(formData, "uid", 12));
+  if (!isMailboxId(box) || !OPERATIONS.includes(operation) || !uid) redirect("/admin/boite");
+  const config = getMailboxConfig(box);
+  if (!config) redirect(`/admin/${box}`);
+  let result = DONE[operation];
+  try {
+    await applyOperation(config, folder, uid, operation);
+  } catch {
+    result = "echec";
+  }
+  redirect(`/admin/${box}?dossier=${folderParam(folder)}&fait=${result}`);
 }

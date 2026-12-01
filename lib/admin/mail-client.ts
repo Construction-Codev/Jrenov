@@ -3,7 +3,7 @@ import { simpleParser, type AddressObject, type ParsedMail } from "mailparser";
 import nodemailer from "nodemailer";
 import MailComposer from "nodemailer/lib/mail-composer";
 import type { MailboxConfig } from "@/lib/admin/mailboxes";
-import { pageRange, type FolderKind } from "@/lib/admin/mail-format";
+import { isPreviewable, pageRange, type FolderKind } from "@/lib/admin/mail-format";
 
 /**
  * Accès direct à la boîte (IMAP pour lire, SMTP pour envoyer).
@@ -45,15 +45,25 @@ async function withImap<T>(config: MailboxConfig, run: (client: ImapFlow) => Pro
   }
 }
 
-const SENT_NAMES = ["sent", "inbox.sent", "sent messages", "sent items", "envoyés", "messages envoyés", "inbox.envoyés"];
+/** Noms usuels des dossiers quand le serveur ne les signale pas (Infomaniak, Hostinger, Dovecot). */
+const FOLDER_NAMES: Record<Exclude<FolderKind, "inbox">, { special: string; names: string[]; create: string }> = {
+  sent: { special: "\\Sent", names: ["sent", "inbox.sent", "sent messages", "sent items", "envoyés", "messages envoyés", "inbox.envoyés"], create: "Sent" },
+  archive: { special: "\\Archive", names: ["archive", "archives", "inbox.archive", "inbox.archives"], create: "Archives" },
+  trash: { special: "\\Trash", names: ["trash", "inbox.trash", "deleted messages", "deleted items", "corbeille", "inbox.corbeille"], create: "Trash" },
+};
 
-async function folderPath(client: ImapFlow, kind: FolderKind): Promise<string | null> {
+async function folderPath(client: ImapFlow, kind: FolderKind, createIfMissing = false): Promise<string | null> {
   if (kind === "inbox") return "INBOX";
+  const rule = FOLDER_NAMES[kind];
   const folders = await client.list();
-  const special = folders.find((folder) => folder.specialUse === "\\Sent");
-  if (special) return special.path;
-  const named = folders.find((folder) => SENT_NAMES.includes(folder.path.toLowerCase()));
-  return named?.path ?? null;
+  const found = folders.find((folder) => folder.specialUse === rule.special) ?? folders.find((folder) => rule.names.includes(folder.path.toLowerCase()));
+  if (found) return found.path;
+  if (!createIfMissing) return null;
+  // Boîtes Hostinger : les dossiers sont sous INBOX avec un point comme séparateur.
+  const inbox = folders.find((folder) => folder.path.toUpperCase() === "INBOX");
+  const path = inbox?.delimiter === "." && folders.some((folder) => folder.path.toUpperCase().startsWith("INBOX.")) ? `INBOX.${rule.create}` : rule.create;
+  const created = await client.mailboxCreate(path).catch(() => null);
+  return created?.path ?? null;
 }
 
 export interface MessageSummary {
@@ -82,66 +92,83 @@ function hasAttachment(structure: unknown): boolean {
   return (node.childNodes ?? []).some(hasAttachment);
 }
 
-export async function listMessages(config: MailboxConfig, kind: FolderKind, page: number): Promise<{ total: number; unseen: number; messages: MessageSummary[]; folderMissing: boolean }> {
+export interface MessageList {
+  total: number;
+  unseen: number;
+  messages: MessageSummary[];
+  folderMissing: boolean;
+}
+
+function summary(msg: { uid: number; envelope?: { from?: { name?: string; address?: string }[]; to?: { name?: string; address?: string }[]; subject?: string; date?: unknown }; flags?: Set<string>; bodyStructure?: unknown; internalDate?: unknown }): MessageSummary {
+  return {
+    uid: msg.uid,
+    from: envelopeAddress(msg.envelope?.from) || "(expéditeur inconnu)",
+    to: envelopeAddress(msg.envelope?.to),
+    subject: msg.envelope?.subject?.trim() || "(sans objet)",
+    date: toDate(msg.envelope?.date) ?? toDate(msg.internalDate),
+    seen: msg.flags?.has("\\Seen") ?? false,
+    hasAttachments: hasAttachment(msg.bodyStructure),
+  };
+}
+
+const SUMMARY_FIELDS = { uid: true, envelope: true, flags: true, bodyStructure: true, internalDate: true } as const;
+
+/** Liste paginée, plus récents d'abord ; `search` filtre sur l'expéditeur, le destinataire, l'objet et le texte. */
+export async function listMessages(config: MailboxConfig, kind: FolderKind, page: number, search = ""): Promise<MessageList> {
   return withImap(config, async (client) => {
     const path = await folderPath(client, kind);
     if (!path) return { total: 0, unseen: 0, messages: [], folderMissing: true };
     const lock = await client.getMailboxLock(path, { readOnly: true });
     try {
-      const status = await client.status(path, { messages: true, unseen: true });
-      const total = status ? status.messages ?? 0 : 0;
-      const range = pageRange(total, page, PAGE_SIZE);
+      const mailbox = client.mailbox;
+      const exists = mailbox ? mailbox.exists : 0;
       const messages: MessageSummary[] = [];
-      if (range) {
-        for await (const msg of client.fetch(`${range.start}:${range.end}`, { uid: true, envelope: true, flags: true, bodyStructure: true, internalDate: true })) {
-          messages.push({
-            uid: msg.uid,
-            from: envelopeAddress(msg.envelope?.from) || "(expéditeur inconnu)",
-            to: envelopeAddress(msg.envelope?.to),
-            subject: msg.envelope?.subject?.trim() || "(sans objet)",
-            date: toDate(msg.envelope?.date) ?? toDate(msg.internalDate),
-            seen: msg.flags?.has("\\Seen") ?? false,
-            hasAttachments: hasAttachment(msg.bodyStructure),
-          });
+      let total = exists;
+      if (search) {
+        const found = await client.search({ or: [{ from: search }, { to: search }, { subject: search }, { body: search }] }, { uid: true });
+        const uids = (found || []).sort((a, b) => b - a);
+        total = uids.length;
+        const slice = uids.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+        if (slice.length) {
+          for await (const msg of client.fetch(slice.join(","), SUMMARY_FIELDS, { uid: true })) messages.push(summary(msg));
+        }
+      } else {
+        const range = pageRange(exists, page, PAGE_SIZE);
+        if (range) {
+          for await (const msg of client.fetch(`${range.start}:${range.end}`, SUMMARY_FIELDS)) messages.push(summary(msg));
         }
       }
+      // Non lus : seulement utile pour la réception (une recherche locale, sans 2e commande STATUS).
+      const unseen = kind === "inbox" && exists > 0 ? ((await client.search({ seen: false }, { uid: true })) || []).length : 0;
       messages.sort((a, b) => b.uid - a.uid);
-      return { total, unseen: status ? status.unseen ?? 0 : 0, messages, folderMissing: false };
+      return { total, unseen, messages, folderMissing: false };
     } finally {
       lock.release();
     }
   });
 }
 
-export async function unseenCount(config: MailboxConfig): Promise<number | null> {
-  try {
-    return await withImap(config, async (client) => {
-      const status = await client.status("INBOX", { unseen: true });
-      return status ? status.unseen ?? 0 : 0;
-    });
-  } catch {
-    return null;
-  }
+/** État léger de la réception, pour savoir si la liste doit être rechargée. */
+export async function inboxState(config: MailboxConfig): Promise<{ unseen: number; version: string }> {
+  return withImap(config, async (client) => {
+    const status = await client.status("INBOX", { messages: true, unseen: true, uidNext: true });
+    if (!status) return { unseen: 0, version: "0" };
+    return { unseen: status.unseen ?? 0, version: `${status.messages ?? 0}:${status.uidNext ?? 0}:${status.unseen ?? 0}` };
+  });
 }
 
-async function loadParsed(client: ImapFlow, path: string, uid: number, markSeen: boolean): Promise<ParsedMail> {
-  const lock = await client.getMailboxLock(path, { readOnly: !markSeen });
-  try {
-    const meta = await client.fetchOne(String(uid), { uid: true, size: true }, { uid: true });
-    if (!meta) throw new MailboxError("not_found");
-    if ((meta.size ?? 0) > MAX_SOURCE_BYTES) throw new MailboxError("too_large");
-    const full = await client.fetchOne(String(uid), { uid: true, source: true }, { uid: true });
-    if (!full || !full.source) throw new MailboxError("not_found");
-    if (markSeen) await client.messageFlagsAdd(String(uid), ["\\Seen"], { uid: true }).catch(() => false);
-    return await simpleParser(full.source, { skipHtmlToText: false, skipTextLinks: true });
-  } finally {
-    lock.release();
-  }
-}
 
 function addresses(value: AddressObject | AddressObject[] | undefined): { name: string; address: string }[] {
   const list = Array.isArray(value) ? value : value ? [value] : [];
   return list.flatMap((item) => item.value).map((item) => ({ name: item.name ?? "", address: (item.address ?? "").toLowerCase() })).filter((item) => item.address);
+}
+
+export interface MessageAttachment {
+  index: number;
+  filename: string;
+  size: number;
+  contentType: string;
+  previewable: boolean;
 }
 
 export interface FullMessage {
@@ -152,17 +179,67 @@ export interface FullMessage {
   cc: { name: string; address: string }[];
   replyTo: { name: string; address: string }[];
   date: Date | null;
+  seen: boolean;
   text: string;
+  /** HTML d'origine, images intégrées converties en data: ; affiché uniquement dans une iframe sandbox. */
+  html: string | null;
   messageId?: string;
   references?: string | string[];
-  attachments: { index: number; filename: string; size: number }[];
+  attachments: MessageAttachment[];
+}
+
+const MAX_HTML_CHARS = 1_500_000;
+const MAX_INLINE_IMAGE_BYTES = 3 * 1024 * 1024;
+const MAX_INLINE_TOTAL_BYTES = 8 * 1024 * 1024;
+
+function cidKey(value: string | undefined): string {
+  return (value ?? "").replace(/^<|>$/g, "").trim().toLowerCase();
+}
+
+/** Remplace les images intégrées (cid:) par des data: URI ; renvoie aussi les index utilisés. */
+export function inlineImages(html: string, attachments: { contentId?: string; contentType?: string; content: Buffer; size: number }[]): { html: string; used: Set<number> } {
+  const used = new Set<number>();
+  let budget = MAX_INLINE_TOTAL_BYTES;
+  const replaced = html.replace(/cid:([^"'\s)>]+)/gi, (match, raw: string) => {
+    let id = raw;
+    try {
+      id = decodeURIComponent(raw);
+    } catch {
+      // identifiant non encodé
+    }
+    const index = attachments.findIndex((item) => item.contentId && cidKey(item.contentId) === cidKey(id));
+    const item = attachments[index];
+    if (!item || !/^image\/(png|jpe?g|gif|webp)$/i.test(item.contentType ?? "") || item.size > MAX_INLINE_IMAGE_BYTES || item.size > budget) return match;
+    budget -= item.size;
+    used.add(index);
+    return `data:${item.contentType!.toLowerCase()};base64,${item.content.toString("base64")}`;
+  });
+  return { html: replaced, used };
 }
 
 export async function getMessage(config: MailboxConfig, kind: FolderKind, uid: number): Promise<FullMessage> {
   return withImap(config, async (client) => {
     const path = await folderPath(client, kind);
     if (!path) throw new MailboxError("not_found");
-    const parsed = await loadParsed(client, path, uid, kind === "inbox");
+    const lock = await client.getMailboxLock(path, { readOnly: kind !== "inbox" });
+    let parsed: ParsedMail;
+    let seen = true;
+    try {
+      const meta = await client.fetchOne(String(uid), { uid: true, size: true, flags: true }, { uid: true });
+      if (!meta) throw new MailboxError("not_found");
+      if ((meta.size ?? 0) > MAX_SOURCE_BYTES) throw new MailboxError("too_large");
+      seen = meta.flags?.has("\\Seen") ?? false;
+      const full = await client.fetchOne(String(uid), { uid: true, source: true }, { uid: true });
+      if (!full || !full.source) throw new MailboxError("not_found");
+      // Ouvrir un message reçu le marque comme lu, comme dans une messagerie.
+      if (kind === "inbox" && !seen) await client.messageFlagsAdd(String(uid), ["\\Seen"], { uid: true }).catch(() => false);
+      // skipImageLinks : les images cid sont intégrées par inlineImages (taille limitée, pas de SVG).
+      parsed = await simpleParser(full.source, { skipHtmlToText: false, skipTextLinks: true, skipImageLinks: true });
+    } finally {
+      lock.release();
+    }
+    const rawHtml = typeof parsed.html === "string" && parsed.html.length <= MAX_HTML_CHARS ? parsed.html : null;
+    const inline = rawHtml ? inlineImages(rawHtml, parsed.attachments) : { html: null, used: new Set<number>() };
     return {
       uid,
       subject: parsed.subject?.trim() || "(sans objet)",
@@ -171,22 +248,90 @@ export async function getMessage(config: MailboxConfig, kind: FolderKind, uid: n
       cc: addresses(parsed.cc),
       replyTo: addresses(parsed.replyTo),
       date: parsed.date ?? null,
+      seen,
       text: (parsed.text ?? "").replace(/\r\n?/g, "\n").slice(0, 100_000),
+      html: inline.html,
       messageId: parsed.messageId,
       references: parsed.references,
-      attachments: parsed.attachments.map((attachment, index) => ({ index, filename: attachment.filename || `piece-jointe-${index + 1}`, size: attachment.size })),
+      // Les images affichées dans le corps du message ne sont pas répétées en pièces jointes.
+      attachments: parsed.attachments.flatMap((attachment, index) => inline.used.has(index) ? [] : [{
+        index,
+        filename: attachment.filename || `piece-jointe-${index + 1}`,
+        size: attachment.size,
+        contentType: (attachment.contentType || "application/octet-stream").toLowerCase(),
+        previewable: isPreviewable(attachment.contentType),
+      }]),
     };
   });
 }
 
-export async function getAttachment(config: MailboxConfig, kind: FolderKind, uid: number, index: number): Promise<{ filename: string; content: Buffer }> {
+async function loadParsed(client: ImapFlow, path: string, uid: number): Promise<ParsedMail> {
+  const lock = await client.getMailboxLock(path, { readOnly: true });
+  try {
+    const meta = await client.fetchOne(String(uid), { uid: true, size: true }, { uid: true });
+    if (!meta) throw new MailboxError("not_found");
+    if ((meta.size ?? 0) > MAX_SOURCE_BYTES) throw new MailboxError("too_large");
+    const full = await client.fetchOne(String(uid), { uid: true, source: true }, { uid: true });
+    if (!full || !full.source) throw new MailboxError("not_found");
+    return await simpleParser(full.source, { skipHtmlToText: true, skipTextLinks: true });
+  } finally {
+    lock.release();
+  }
+}
+
+export async function getAttachment(config: MailboxConfig, kind: FolderKind, uid: number, index: number): Promise<{ filename: string; content: Buffer; contentType: string }> {
   return withImap(config, async (client) => {
     const path = await folderPath(client, kind);
     if (!path) throw new MailboxError("not_found");
-    const parsed = await loadParsed(client, path, uid, false);
+    const parsed = await loadParsed(client, path, uid);
     const attachment = parsed.attachments[index];
     if (!attachment) throw new MailboxError("not_found");
-    return { filename: attachment.filename || `piece-jointe-${index + 1}`, content: attachment.content };
+    return { filename: attachment.filename || `piece-jointe-${index + 1}`, content: attachment.content, contentType: (attachment.contentType || "application/octet-stream").toLowerCase() };
+  });
+}
+
+/** Toutes les pièces jointes d'un message (transfert), dans la limite indiquée. */
+export async function getAllAttachments(config: MailboxConfig, kind: FolderKind, uid: number, maxBytes: number): Promise<{ filename: string; content: Buffer; contentType: string }[]> {
+  return withImap(config, async (client) => {
+    const path = await folderPath(client, kind);
+    if (!path) throw new MailboxError("not_found");
+    const parsed = await loadParsed(client, path, uid);
+    const files = parsed.attachments.filter((attachment) => !attachment.related || !attachment.contentId);
+    if (files.reduce((sum, file) => sum + file.size, 0) > maxBytes) throw new MailboxError("too_large");
+    return files.map((attachment, index) => ({ filename: attachment.filename || `piece-jointe-${index + 1}`, content: attachment.content, contentType: attachment.contentType || "application/octet-stream" }));
+  });
+}
+
+export type MessageOperation = "archive" | "trash" | "restore" | "delete" | "unread";
+
+/**
+ * Ranger un message : archiver, mettre à la corbeille, remettre en réception,
+ * supprimer définitivement (depuis la corbeille seulement) ou marquer non lu.
+ */
+export async function applyOperation(config: MailboxConfig, kind: FolderKind, uid: number, operation: MessageOperation): Promise<void> {
+  await withImap(config, async (client) => {
+    const path = await folderPath(client, kind);
+    if (!path) throw new MailboxError("not_found");
+    const target = operation === "archive" ? await folderPath(client, "archive", true)
+      : operation === "trash" ? await folderPath(client, "trash", true)
+      : operation === "restore" ? "INBOX"
+      : null;
+    if ((operation === "archive" || operation === "trash" || operation === "restore") && !target) throw new MailboxError("unavailable");
+    const lock = await client.getMailboxLock(path);
+    try {
+      const exists = await client.fetchOne(String(uid), { uid: true }, { uid: true });
+      if (!exists) throw new MailboxError("not_found");
+      if (operation === "unread") {
+        await client.messageFlagsRemove(String(uid), ["\\Seen"], { uid: true });
+      } else if (operation === "delete") {
+        if (kind !== "trash") throw new MailboxError("not_found");
+        await client.messageDelete(String(uid), { uid: true });
+      } else if (target && target !== path) {
+        await client.messageMove(String(uid), target, { uid: true });
+      }
+    } finally {
+      lock.release();
+    }
   });
 }
 
