@@ -49,7 +49,7 @@ Une boîte sans identifiants affiche « pas encore branchée » : on peut active
 
 ## Modèles d'e-mails
 
-`/admin/emails` (lien « Modèles d'e-mails » en haut de la messagerie) montre les e-mails envoyés par les formulaires du site (notifications contact et devis, confirmations contact, devis et rappel), en version ordinateur, mobile et texte, avec des données fictives. Rien n'est envoyé depuis cette page : elle appelle les mêmes fonctions que les formulaires (`lib/form-emails.ts`).
+`/admin/emails` (lien « Modèles d'e-mails » en haut de la messagerie) montre les e-mails envoyés par les formulaires du site (notifications contact, rappel et devis, confirmations contact, devis et rappel), en version ordinateur, mobile et texte, avec des données fictives. Rien n'est envoyé depuis cette page : elle appelle les mêmes fonctions que les formulaires (`lib/form-emails.ts`).
 
 ## « La boîte refuse l'identifiant ou le mot de passe »
 
@@ -79,3 +79,7 @@ Puis redéployer.
 ## Installation de l'application
 
 Le manifeste et le service worker ne sont déclarés que dans `/admin` (portée `/admin/`). Les pages publiques n'ont ni manifeste ni service worker : aucun visiteur ne se voit proposer d'installer l'application.
+
+## Modèles des e-mails des formulaires
+
+`lib/email-templates.ts` : gabarit aux couleurs du site (bleu marine et or du logo), logo `public/email/logo-jrenov-144.png` chargé depuis www.jrenov.com, compatible Gmail, Outlook, Apple Mail et mobiles, mode sombre pris en charge, version texte jointe. Les notifications (contact, rappel, devis) mettent en avant les coordonnées, un bandeau rouge pour une urgence ou un rappel, et des boutons « Appeler » et « Répondre par e-mail ». Les confirmations au visiteur restent à contenu fixe (aucune saisie du visiteur n'y est reprise) et ajoutent le numéro à appeler, les étapes suivantes et un lien vers les réalisations. Les objets des e-mails ne changent pas.

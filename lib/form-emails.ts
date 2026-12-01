@@ -1,7 +1,11 @@
 import { Resend } from "resend";
-import { escapeHtml, escapeMultiline, toHeaderSafe } from "@/lib/form-security/sanitize";
+import { toHeaderSafe } from "@/lib/form-security/sanitize";
 import type { ContactData, QuoteData } from "@/lib/form-security/validation";
 import { BUSINESS, PHONE_HREF, SITE_URL } from "@/lib/site";
+import {
+  alert, button, emailContext, eyebrow, footerText, heading, highlight, infoCard, join, layout, link, messageBox,
+  paragraph, signature, spacer, steps, strong, type EmailContext,
+} from "@/lib/email-templates";
 
 /**
  * Construction et envoi des emails des formulaires.
@@ -15,43 +19,69 @@ function getResend(): Resend {
   return client;
 }
 
-const or = (value: string, fallback: string) => (value ? escapeHtml(value) : fallback);
-
 type ConfirmationKind = "contact" | "devis" | "rappel";
 
-const CONFIRMATIONS: Record<ConfirmationKind, { subject: string; message: string }> = {
+const CONFIRMATIONS: Record<ConfirmationKind, { subject: string; label: string; title: string; message: string; steps: { title: string; text: string }[] }> = {
   contact: {
     subject: "Jrenov : votre message a bien été reçu",
+    label: "Message reçu",
+    title: "Merci, votre message est bien arrivé",
     message: "Nous avons bien reçu votre message. Notre équipe vous recontactera pour répondre à votre demande.",
+    steps: [
+      { title: "Lecture de votre message", text: "Jason prend connaissance de votre demande." },
+      { title: "Prise de contact", text: "Nous vous recontactons par téléphone ou par e-mail pour en parler." },
+      { title: "Diagnostic et devis gratuits", text: "Si besoin, nous passons voir votre toiture et vous remettons un devis détaillé." },
+    ],
   },
   devis: {
     subject: "Jrenov : votre demande de devis a bien été reçue",
+    label: "Demande de devis",
+    title: "Votre demande de devis est bien reçue",
     message: "Nous avons bien reçu votre demande de devis. Notre équipe vous recontactera pour préciser votre projet et préparer un devis adapté.",
+    steps: [
+      { title: "Étude de votre projet", text: "Nous lisons votre demande et préparons nos questions." },
+      { title: "Visite sur place", text: "Nous convenons d'un rendez-vous pour examiner votre toiture." },
+      { title: "Devis gratuit et détaillé", text: "Vous recevez un devis clair, sans engagement." },
+    ],
   },
   rappel: {
     subject: "Jrenov : votre demande de rappel a bien été reçue",
+    label: "Rappel demandé",
+    title: "Nous vous rappelons très vite",
     message: "Nous avons bien reçu votre demande de rappel. Notre équipe vous rappellera dès que possible pendant nos horaires d’ouverture, du lundi au samedi, de 8h à 19h.",
+    steps: [
+      { title: "Demande transmise", text: "Votre demande de rappel est arrivée directement chez Jason." },
+      { title: "Appel", text: "Nous vous rappelons dès que possible, du lundi au samedi, de 8h à 19h." },
+    ],
   },
 };
 
 /** Contenu fixe : le message libre du visiteur n'est pas retransmis à une adresse tierce. */
-export function buildConfirmationEmail(email: string, kind: ConfirmationKind, from: string) {
+export function buildConfirmationEmail(email: string, kind: ConfirmationKind, from: string, ctx: EmailContext = emailContext()) {
   const content = CONFIRMATIONS[kind];
+  const body = join(
+    eyebrow(content.label),
+    heading(content.title),
+    paragraph("Bonjour,"),
+    paragraph(content.message),
+    spacer(6),
+    highlight("Besoin d'aller plus vite ?", link(BUSINESS.phoneDisplay, PHONE_HREF), "Appelez-nous directement, ou répondez simplement à cet e-mail."),
+    spacer(28),
+    paragraph(strong("Et ensuite ?"), { spacing: 12 }),
+    steps(content.steps),
+    spacer(28),
+    button(`Appeler le ${BUSINESS.phoneDisplay}`, PHONE_HREF),
+    button("Voir nos réalisations", `${SITE_URL}/realisations`, true),
+    spacer(20),
+    signature(),
+  );
   return {
     from,
     to: [email],
     replyTo: BUSINESS.email,
     subject: content.subject,
-    text: `Bonjour,\n\n${content.message}\n\nVous pouvez répondre à cet email ou nous appeler au ${BUSINESS.phoneDisplay}.\n\nL’équipe Jrenov\n${SITE_URL}`,
-    html: `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #1e293b;">
-        <h1 style="font-size: 22px; color: #b45309;">Merci pour votre demande</h1>
-        <p>Bonjour,</p>
-        <p>${escapeHtml(content.message)}</p>
-        <p>Vous pouvez répondre à cet email ou nous appeler au <a href="${PHONE_HREF}">${BUSINESS.phoneDisplay}</a>.</p>
-        <p>L’équipe <a href="${SITE_URL}">Jrenov</a></p>
-      </div>
-    `,
+    text: `Bonjour,\n\n${content.message}\n\nVous pouvez répondre à cet email ou nous appeler au ${BUSINESS.phoneDisplay}.\n\nL’équipe Jrenov\n${SITE_URL}\n\n${footerText("visitor")}`,
+    html: layout({ ctx, audience: "visitor", title: content.subject, preheader: content.message, label: content.label, content: body }),
   };
 }
 
@@ -82,29 +112,72 @@ const CONTACT_SUBJECT_LABELS: Record<string, string> = {
   rappel: "RAPPEL IMMÉDIAT – demande de rappel",
 };
 
-export function buildContactEmail(data: ContactData) {
+const URGENT_SUBJECTS = new Set(["urgence", "rappel"]);
+
+function telHref(phone: string): string {
+  return `tel:${phone.replace(/[^\d+]/g, "")}`;
+}
+
+function receivedAt(date: Date): string {
+  const text = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", dateStyle: "full", timeStyle: "short" }).format(date);
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Boutons d'action d'une notification : appeler, répondre par e-mail. */
+function teamActions(data: { nom: string; telephone: string; email: string }) {
+  return join(
+    button(`Appeler ${data.nom.split(" ")[0] || "le client"}`, telHref(data.telephone)),
+    data.email ? button("Répondre par e-mail", `mailto:${data.email}`, true) : null,
+  );
+}
+
+export function buildContactEmail(data: ContactData, ctx: EmailContext = emailContext(), now = new Date()) {
   const subjectLabel = CONTACT_SUBJECT_LABELS[data.sujet] ?? data.sujet;
+  const urgent = URGENT_SUBJECTS.has(data.sujet);
+  const callback = data.sujet === "rappel";
+  const subject = toHeaderSafe(`[Formulaire Site] Nouvelle demande : ${subjectLabel} - ${data.nom}`, 150);
+  const received = receivedAt(now);
+  const body = join(
+    urgent ? alert(callback ? "Rappel immédiat demandé : rappelez ce client dès que possible." : "Urgence signalée : fuite ou dépannage.") : null,
+    urgent ? spacer(18) : null,
+    eyebrow(callback ? "Demande de rappel" : "Formulaire de contact"),
+    heading(callback ? "Un client souhaite être rappelé" : "Nouvelle demande de contact"),
+    paragraph({ html: `${strong(data.nom).html} ${callback ? "demande à être rappelé" : "vient d'écrire depuis le site"}. Répondez directement à cet e-mail pour lui répondre.` }),
+    spacer(4),
+    infoCard([
+      { label: "Nom", value: data.nom },
+      { label: "Téléphone", value: link(data.telephone, telHref(data.telephone)) },
+      { label: "E-mail", value: data.email ? link(data.email, `mailto:${data.email}`) : "Non renseigné" },
+      { label: "Ville / CP", value: data.ville || "Non renseignée" },
+      { label: "Intervention", value: subjectLabel },
+      { label: "Reçue le", value: received },
+    ]),
+    spacer(24),
+    messageBox("Message / description", data.message),
+    spacer(28),
+    teamActions(data),
+  );
   return {
     from: "Jrenov Site <contact@jrenov.com>",
     to: ["contact@jrenov.com"],
     replyTo: data.email || undefined,
-    subject: toHeaderSafe(`[Formulaire Site] Nouvelle demande : ${subjectLabel} - ${data.nom}`, 150),
-    html: `
-        <div style="font-family: sans-serif; padding: 20px; color: #333;">
-          <h2 style="color: #d97706;">Nouvelle demande de contact (Jrenov)</h2>
-          <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;" />
-          <p><strong>Nom complet :</strong> ${escapeHtml(data.nom)}</p>
-          <p><strong>Téléphone :</strong> ${escapeHtml(data.telephone)}</p>
-          <p><strong>Email :</strong> ${or(data.email, "Non renseigné")}</p>
-          <p><strong>Ville / CP :</strong> ${or(data.ville, "Non renseigné")}</p>
-          <p><strong>Type d'intervention :</strong> ${escapeHtml(subjectLabel)}</p>
-          <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;" />
-          <p><strong>Message / Description :</strong></p>
-          <p style="background: #f9fafb; padding: 15px; border-radius: 8px; border: 1px solid #e5e7eb;">
-            ${escapeMultiline(data.message)}
-          </p>
-        </div>
-      `,
+    subject,
+    text: [
+      callback ? "DEMANDE DE RAPPEL IMMÉDIAT" : "NOUVELLE DEMANDE DE CONTACT",
+      "",
+      `Nom : ${data.nom}`,
+      `Téléphone : ${data.telephone}`,
+      `E-mail : ${data.email || "Non renseigné"}`,
+      `Ville / CP : ${data.ville || "Non renseignée"}`,
+      `Intervention : ${subjectLabel}`,
+      `Reçue le : ${received}`,
+      "",
+      "Message :",
+      data.message,
+      "",
+      footerText("team"),
+    ].join("\n"),
+    html: layout({ ctx, audience: "team", title: subject, preheader: `${data.nom} · ${subjectLabel} · ${data.telephone}`, label: callback ? "Rappel" : urgent ? "Urgence" : "Contact", content: body }),
   };
 }
 
@@ -114,38 +187,44 @@ export async function sendContactEmail(data: ContactData): Promise<void> {
 
 // ─── Devis ──────────────────────────────────────────────────────────────────
 
-export function buildQuoteEmail(data: QuoteData) {
-  // Le lien tel: ne reçoit que les chiffres et le « + » du numéro validé
-  const telHref = data.telephone.replace(/[^\d+]/g, "");
-
+export function buildQuoteEmail(data: QuoteData, ctx: EmailContext = emailContext(), now = new Date()) {
+  const subject = toHeaderSafe(`[Demande de Devis] ${data.nom}`, 150);
+  const received = receivedAt(now);
+  const body = join(
+    eyebrow("Formulaire de devis"),
+    heading("Nouvelle demande de devis"),
+    paragraph({ html: `${strong(data.nom).html} souhaite un devis. Répondez directement à cet e-mail pour lui répondre.` }),
+    spacer(4),
+    infoCard([
+      { label: "Nom", value: data.nom },
+      { label: "Téléphone", value: link(data.telephone, telHref(data.telephone)) },
+      { label: "E-mail", value: data.email ? link(data.email, `mailto:${data.email}`) : "Non renseigné" },
+      { label: "Reçue le", value: received },
+    ]),
+    spacer(24),
+    messageBox("Projet décrit par le client", data.message),
+    spacer(28),
+    teamActions(data),
+  );
   return {
     from: process.env.CONTACT_EMAIL_FROM as string,
     to: [process.env.CONTACT_EMAIL_TO as string],
     replyTo: data.email || undefined,
-    subject: toHeaderSafe(`[Demande de Devis] ${data.nom}`, 150),
-    html: `
-        <div style="font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px;">
-          <h2 style="color: #d97706; margin-top: 0;">Nouvelle demande de devis en ligne</h2>
-          <p style="font-size: 14px; color: #64748b;">Reçue depuis le formulaire de devis du site web.</p>
-
-          <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
-
-          <p><strong>Message :</strong></p>
-          <div style="background-color: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px;">
-            ${escapeMultiline(data.message)}
-          </div>
-
-          <h3 style="color: #0f172a; font-size: 16px; margin-top: 20px;">Coordonnées du client</h3>
-          <ul>
-            <li><strong>Nom & Prénom :</strong> ${escapeHtml(data.nom)}</li>
-            <li><strong>Téléphone :</strong> <a href="tel:${escapeHtml(telHref)}" style="color: #d97706; font-weight: bold;">${escapeHtml(data.telephone)}</a></li>
-            <li><strong>E-mail :</strong> ${or(data.email, "Non renseigné")}</li>
-          </ul>
-
-          <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
-          <p style="font-size: 12px; color: #94a3b8; text-align: center;">Message automatique généré par le site Jrenov.</p>
-        </div>
-      `,
+    subject,
+    text: [
+      "NOUVELLE DEMANDE DE DEVIS",
+      "",
+      `Nom : ${data.nom}`,
+      `Téléphone : ${data.telephone}`,
+      `E-mail : ${data.email || "Non renseigné"}`,
+      `Reçue le : ${received}`,
+      "",
+      "Projet :",
+      data.message,
+      "",
+      footerText("team"),
+    ].join("\n"),
+    html: layout({ ctx, audience: "team", title: subject, preheader: `${data.nom} · ${data.telephone}`, label: "Devis", content: body }),
   };
 }
 
