@@ -3,7 +3,7 @@ import { Paperclip } from "lucide-react";
 import { getMailboxConfig, type MailboxId } from "@/lib/admin/mailboxes";
 import { PAGE_SIZE, listMessages } from "@/lib/admin/mail-client";
 import { folderFromParam, folderParam, formatDate, pageFromParam } from "@/lib/admin/mail-format";
-import { Notice, mailboxErrorText } from "@/components/admin/MailboxError";
+import { Notice, mailboxConnectionHint, mailboxErrorText } from "@/components/admin/MailboxError";
 
 export const metadata = { title: "Messagerie" };
 
@@ -50,10 +50,14 @@ export default async function MailboxPage({ params, searchParams }: Props) {
   try {
     result = await listMessages(config, folder, page);
   } catch (error) {
+    const hint = mailboxConnectionHint(error, config);
     return (
       <div className="space-y-4">
         {tabs}
-        <Notice>{mailboxErrorText(error)}</Notice>
+        <Notice>
+          {mailboxErrorText(error)}
+          {hint && <span className="mt-2 block text-xs">{hint}</span>}
+        </Notice>
       </div>
     );
   }
