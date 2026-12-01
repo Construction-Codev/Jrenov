@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Espace admin : pièces jointes jusqu'à 4 Mo (Vercel plafonne le corps à 4,5 Mo)
+  experimental: {
+    serverActions: { bodySizeLimit: "4.4mb" },
+  },
   images: {
     remotePatterns: [
       // Images du flux Facebook (sous-domaines multiples, ex. scontent.xx.fbcdn.net)
