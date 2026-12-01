@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin/auth";
 import { MAILBOX_IDS, MAILBOX_LABELS, isMailboxId } from "@/lib/admin/mailboxes";
 import { logout } from "@/app/admin/actions";
+import PushToggle from "@/components/admin/PushToggle";
+import { vapidKeys } from "@/lib/admin/push";
 
 export default async function MailboxLayout({ children, params }: { children: React.ReactNode; params: Promise<{ box: string }> }) {
   await requireAdmin();
@@ -16,6 +18,7 @@ export default async function MailboxLayout({ children, params }: { children: Re
           <button type="submit" className="text-sm text-slate-600 underline">Se déconnecter</button>
         </form>
       </header>
+      <div className="mb-3"><PushToggle publicKey={vapidKeys()?.publicKey ?? null} /></div>
       <nav aria-label="Boîtes" className="grid grid-cols-2 gap-1 rounded-xl bg-slate-200 p-1">
         {MAILBOX_IDS.map((id) => (
           <Link

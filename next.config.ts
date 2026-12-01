@@ -18,6 +18,18 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async headers() {
+    return [
+      {
+        // Service worker des notifications : servi depuis /admin-app/, actif sur /admin/
+        source: "/admin-app/sw.js",
+        headers: [
+          { key: "Service-Worker-Allowed", value: "/admin/" },
+          { key: "Cache-Control", value: "no-cache" },
+        ],
+      },
+    ];
+  },
   async redirects() {
     // Anciens slugs accentués (404) → slugs ASCII
     const renamedRealisations = [
