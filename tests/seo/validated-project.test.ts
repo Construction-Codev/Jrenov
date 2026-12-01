@@ -24,7 +24,7 @@ import sitemap from "@/app/sitemap";
 describe("Fiche validée avec galerie", () => {
   it("entre dans le routeur et le sitemap uniquement après les validations", async () => {
     expect(await generateStaticParams()).toContainEqual({ slug: "chantier-valide-test" });
-    expect(sitemap().some((entry) => entry.url.endsWith("/realisations/chantier-valide-test"))).toBe(true);
+    expect((await sitemap()).some((entry) => entry.url.endsWith("/realisations/chantier-valide-test"))).toBe(true);
     const metadata = await generateMetadata({ params: Promise.resolve({ slug: "chantier-valide-test" }) });
     expect(metadata.alternates?.canonical).toBe("/realisations/chantier-valide-test");
   });

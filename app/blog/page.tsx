@@ -3,6 +3,7 @@ import { pageMetadata } from "@/lib/site";
 import Link from "next/link";
 import { posts, frenchDateToIso } from "@/lib/content";
 import { Calendar, Clock, ArrowRight } from "lucide-react";
+import { remotePosts, type RemotePost } from "@/lib/codev-os";
 
 export const metadata: Metadata = {
   ...pageMetadata({
@@ -13,11 +14,18 @@ export const metadata: Metadata = {
   }),
 };
 
-const editorialDate = (post: (typeof posts)[number]) =>
+type ListedPost = (typeof posts)[number] | RemotePost;
+
+const editorialDate = (post: ListedPost) =>
   "editorialDate" in post && typeof post.editorialDate === "string" ? post.editorialDate : post.date;
 
-export default function BlogPage() {
-  const sortedPosts = [...posts].sort((a, b) =>
+// Les articles de l'Agent Blog (CODE-V OS) sont relus toutes les 15 minutes.
+export const revalidate = 900;
+
+export default async function BlogPage() {
+  const localSlugs = new Set(posts.map((post) => post.slug));
+  const agentPosts = (await remotePosts()).filter((post) => !localSlugs.has(post.slug));
+  const sortedPosts = [...posts, ...agentPosts].sort((a, b) =>
     (frenchDateToIso(editorialDate(b)) ?? "").localeCompare(frenchDateToIso(editorialDate(a)) ?? "")
   );
   return (
@@ -48,8 +56,8 @@ export default function BlogPage() {
                   )}
                   <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{post.readTime}</span>
                 </div>
-                {"editorialDate" in post && typeof post.editorialDate === "string" && (
-                  <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">Conseil pratique · {post.topicMonth}</p>
+                {"editorialDate" in post && typeof post.editorialDate === "string" && "topicMonth" in post && (
+                  <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">Conseil pratique · {String(post.topicMonth)}</p>
                 )}
                 <h2 className="text-xl font-bold text-slate-900 hover:text-amber-600 transition">
                   <Link href={`/blog/${post.slug}`}>{post.title}</Link>

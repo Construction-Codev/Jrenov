@@ -8,10 +8,18 @@ import ArticleServiceLinks from "@/components/ArticleServiceLinks";
 import JsonLd from "@/components/JsonLd";
 import { blogPostingJsonLd } from "@/lib/structured-data";
 import { Calendar, Clock, ArrowLeft, User } from "lucide-react";
+import { remotePost } from "@/lib/codev-os";
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
+
+export const revalidate = 900;
+
+/** Article du site, sinon article publié par l'Agent Blog (CODE-V OS). */
+async function findPost(slug: string) {
+  return posts.find((p) => p.slug === slug) ?? (await remotePost(slug)) ?? undefined;
+}
 
 export async function generateStaticParams() {
   return posts.map((post) => ({
@@ -21,7 +29,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const post = posts.find((p) => p.slug === slug);
+  const post = await findPost(slug);
   if (!post) return {};
 
   return pageMetadata({
@@ -34,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
-  const post = posts.find((p) => p.slug === slug);
+  const post = await findPost(slug);
 
   if (!post) notFound();
 
