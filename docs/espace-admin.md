@@ -83,3 +83,27 @@ Le manifeste et le service worker ne sont déclarés que dans `/admin` (portée 
 ## Modèles des e-mails des formulaires
 
 `lib/email-templates.ts` : gabarit aux couleurs du site (bleu marine et or du logo), logo `public/email/logo-jrenov-144.png` chargé depuis www.jrenov.com, compatible Gmail, Outlook, Apple Mail et mobiles, mode sombre pris en charge, version texte jointe. Les notifications (contact, rappel, devis) mettent en avant les coordonnées, un bandeau rouge pour une urgence ou un rappel, et des boutons « Appeler » et « Répondre par e-mail ». Les confirmations au visiteur restent à contenu fixe (aucune saisie du visiteur n'y est reprise) et ajoutent le numéro à appeler, les étapes suivantes et un lien vers les réalisations. Les objets des e-mails ne changent pas.
+
+## Tableau de bord et menu
+
+Menu latéral (comme YMA Racing, sans partenaires, sponsoring ni dons) : Tableau de bord, Messagerie (boîte principale, prospection, non lus actualisés toutes les 20 s), Clients, Devis, Factures, Modèles d'e-mails, Paramètres, « Voir le site » et « Quitter ». Sur téléphone, le menu s'ouvre par le bouton ☰.
+
+Le tableau de bord affiche : devis en attente et signés, facturé et encaissé de l'année, reste à encaisser (dont retards), graphique 12 mois, derniers messages de la boîte principale, activité récente et liens vers les pages du site.
+
+## Facturation (devis, factures, acomptes, avoirs)
+
+- **Modèle des documents : celui de Logifa** (`AdrienW86/logifa`, `utils/buildDocumentPdf.ts`) : logo J bleu et or, identité de l'entreprise, cadre CLIENT, tableau Désignation / Quantité / PU / TVA / Montant HT avec lignes de titre, encadrés « Conditions de paiement » et totaux, « Bon pour accord, lu et approuvé » sur les devis, pagination. Rendu côté serveur (`lib/billing/pdf.ts`, jsPDF).
+- **Base** : `supabase/migrations/20261202000000_billing.sql` (à appliquer dans le Supabase Jrenov). Tables `billing_*`, RLS sans politique (clé secrète côté serveur uniquement), bucket privé `billing-documents` pour les PDF.
+- **Règles** : brouillon modifiable ; à l'émission, numéro continu par série et par année (`D-2026-0001`, `F-2026-0001` pour factures et acomptes, `AV-2026-0001`), identité de l'entreprise figée, PDF archivé avec son empreinte SHA-256. Un document émis n'est plus modifiable ni supprimable (garde en base) : une facture se corrige par un avoir, qui l'annule. Les factures sont émises dans l'ordre chronologique.
+- **Calculs** : chaque ligne HT arrondie au centime, puis sa TVA (taux 20 %, 10 %, 5,5 %, 0 %), comme Logifa. Franchise en base possible (« TVA non applicable, art. 293 B du CGI »).
+- **Parcours** : devis → envoi par e-mail (depuis la boîte principale, copie dans « Envoyés ») → signature en ligne ou marquage manuel → facture d'acompte (pourcentage par taux de TVA) → facture finale (acomptes déduits) → paiements (partiels possibles) → relance ou remerciement.
+- **Reprise d'une numérotation existante** (Logifa…) : Paramètres → Numérotation → « Dernier numéro déjà utilisé » (le compteur ne peut qu'avancer).
+- **Paramètres obligatoires avant d'émettre** : régime de TVA, adresse, SIRET, n° de TVA (si TVA collectée), pénalités de retard.
+
+## Signature électronique des devis
+
+Lien individuel `https://www.jrenov.com/signature-devis/<jeton>` envoyé avec le devis (seule l'empreinte du jeton est stockée, lien valable 30 jours, remplacé à chaque nouvel envoi). Le client reçoit un code à 6 chiffres à l'adresse du devis (15 min, 5 codes, 5 essais), recopie « Bon pour accord, lu et approuvé », indique la ville et son nom, coche le consentement. Sont alors archivés : la copie signée (PDF Logifa avec cadre de signature rempli) et une attestation (empreintes du PDF envoyé et de la copie signée, horodatage, e-mail vérifié, empreinte de connexion). Le client et Jrenov reçoivent les deux PDF par e-mail, Jason une notification. Page non indexée, sans mesure d'audience.
+
+## Modèles d'e-mails des devis et factures
+
+Textes de base repris de Logifa : envoi d'un devis, relance de devis, envoi d'acompte, envoi de facture, relance d'impayé, remerciement après paiement, envoi d'avoir. Personnalisables dans « Modèles d'e-mails » (champs `{client}`, `{numero}`, `{montant}`, `{reste}`, `{echeance}`…). Le modèle adapté à la situation est présélectionné à l'envoi. Mise en forme dans le gabarit Jrenov avec récapitulatif, PDF joint et bouton de signature pour les devis.

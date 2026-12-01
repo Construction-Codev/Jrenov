@@ -48,7 +48,7 @@ export default async function NewMessagePage({ params, searchParams }: Props) {
               defaultText={forwardHeader({ from: people(original.from), to: people(original.to), subject: original.subject, date: original.date }, original.text)}
             />
           ) : (
-            <ComposeForm box={box} />
+            <ComposeForm box={box} defaultTo={typeof query.a === "string" && /^[^\s@<>"]{1,64}@[a-z0-9.-]{3,253}$/i.test(query.a) ? query.a : undefined} />
           )}
         </div>
       ) : (

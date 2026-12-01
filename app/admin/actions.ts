@@ -41,7 +41,7 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
     await supabase.auth.signOut();
     return { error: "Ce compte n'a pas accès à l'espace admin." };
   }
-  redirect("/admin/boite");
+  redirect("/admin");
 }
 
 export async function logout(): Promise<void> {

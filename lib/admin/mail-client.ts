@@ -340,6 +340,8 @@ export interface OutgoingMail {
   cc: string[];
   subject: string;
   text: string;
+  /** Version HTML (gabarit Jrenov) ; le texte reste la version de secours. */
+  html?: string;
   inReplyTo?: string;
   references?: string[];
   attachments: { filename: string; content: Buffer; contentType?: string }[];
@@ -353,6 +355,7 @@ export async function sendMail(config: MailboxConfig, mail: OutgoingMail): Promi
     cc: mail.cc.length ? mail.cc : undefined,
     subject: mail.subject,
     text: mail.text,
+    html: mail.html,
     inReplyTo: mail.inReplyTo,
     references: mail.references?.length ? mail.references : undefined,
     attachments: mail.attachments,
