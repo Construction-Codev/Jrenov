@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getMailboxConfig, isMailboxId } from "@/lib/admin/mailboxes";
-import { buildReferences, checkAttachments, contentDisposition, folderFromParam, pageFromParam, pageRange, parseRecipients, quoteOriginal, replySubject, uidFromParam } from "@/lib/admin/mail-format";
+import { DIRECT_ATTACHMENTS_BYTES, buildReferences, checkAttachments, contentDisposition, folderFromParam, folderParam, forwardHeader, forwardSubject, isPreviewable, searchFromParam, pageFromParam, pageRange, parseRecipients, quoteOriginal, replySubject, uidFromParam } from "@/lib/admin/mail-format";
 
 describe("configuration des boîtes", () => {
   it("ne branche une boîte que si l'adresse et le mot de passe sont présents", () => {
@@ -29,6 +29,9 @@ describe("règles de la messagerie", () => {
   it("lit les paramètres d'URL de façon sûre", () => {
     expect(folderFromParam("envoyes")).toBe("sent");
     expect(folderFromParam("INBOX.Trash")).toBe("inbox");
+    expect(folderFromParam("corbeille")).toBe("trash");
+    expect(folderFromParam(["archives"])).toBe("archive");
+    for (const kind of ["inbox", "sent", "archive", "trash"] as const) expect(folderFromParam(folderParam(kind))).toBe(kind);
     expect(pageFromParam("3")).toBe(3);
     expect(pageFromParam("-1")).toBe(1);
     expect(uidFromParam("42")).toBe(42);
@@ -61,12 +64,37 @@ describe("règles de la messagerie", () => {
 
   it("limite les pièces jointes", () => {
     expect(checkAttachments([{ name: "a.pdf", size: 1000 }])).toBeNull();
-    expect(checkAttachments(Array.from({ length: 6 }, (_, i) => ({ name: `${i}`, size: 10 })))).toMatch(/5 pièces/);
-    expect(checkAttachments([{ name: "gros.pdf", size: 5 * 1024 * 1024 }])).toMatch(/4 Mo/);
+    expect(checkAttachments(Array.from({ length: 9 }, (_, i) => ({ name: `${i}`, size: 10 })))).toMatch(/8 pièces/);
+    expect(checkAttachments([{ name: "enorme.pdf", size: 16 * 1024 * 1024 }])).toMatch(/enorme\.pdf.*15,0 Mo/);
+    expect(checkAttachments([{ name: "a.pdf", size: 12 * 1024 * 1024 }, { name: "b.pdf", size: 12 * 1024 * 1024 }])).toMatch(/20,0 Mo/);
+    // Repli sans stockage : 4 Mo au total.
+    expect(checkAttachments([{ name: "gros.pdf", size: 5 * 1024 * 1024 }], DIRECT_ATTACHMENTS_BYTES)).toMatch(/4,0 Mo/);
   });
 
   it("produit un nom de fichier sûr pour le téléchargement", () => {
     expect(contentDisposition('devis "final"\r\n.pdf')).toBe(`attachment; filename="devis _final___.pdf"; filename*=UTF-8''${encodeURIComponent("devis _final___.pdf")}`);
     expect(contentDisposition("Facture été.pdf")).toContain('filename="Facture _t_.pdf"');
+  });
+
+  it("nettoie la recherche", () => {
+    expect(searchFromParam('  devis "toit"\r\n ')).toBe("devis toit");
+    expect(searchFromParam(undefined)).toBe("");
+    expect(searchFromParam("x".repeat(300))).toHaveLength(100);
+  });
+
+  it("prépare un transfert", () => {
+    expect(forwardSubject("Devis toiture")).toBe("Tr: Devis toiture");
+    expect(forwardSubject("Fwd: Devis")).toBe("Fwd: Devis");
+    const body = forwardHeader({ from: "Camille <c@example.com>", to: "contact@jrenov.com", subject: "Devis", date: null }, "Bonjour\r\nMerci");
+    expect(body).toContain("---------- Message transféré ----------\nDe : Camille <c@example.com>\nObjet : Devis");
+    expect(body.endsWith("Bonjour\nMerci")).toBe(true);
+  });
+
+  it("n'affiche que les images et les PDF", () => {
+    expect(isPreviewable("image/png")).toBe(true);
+    expect(isPreviewable("application/pdf; name=x.pdf")).toBe(true);
+    expect(isPreviewable("image/svg+xml")).toBe(false);
+    expect(isPreviewable("text/html")).toBe(false);
+    expect(isPreviewable(undefined)).toBe(false);
   });
 });

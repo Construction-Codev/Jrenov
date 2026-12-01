@@ -1,10 +1,11 @@
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import type { SupabaseClient, User } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSessionClient } from "@/lib/supabase/server";
 import { isAdminEmail } from "@/lib/admin/admins";
 
-export type AdminContext = { supabase: SupabaseClient; user: User };
+export type AdminUser = { id: string; email: string };
+export type AdminContext = { supabase: SupabaseClient; user: AdminUser };
 export type AdminCheck =
   | { status: "ok"; ctx: AdminContext }
   | { status: "unauthenticated" }
@@ -18,10 +19,15 @@ export type AdminCheck =
 export const checkAdmin = cache(async (): Promise<AdminCheck> => {
   const supabase = await createSessionClient();
   if (!supabase) return { status: "not_configured" };
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) return { status: "unauthenticated" };
-  if (!isAdminEmail(data.user.email)) return { status: "forbidden" };
-  return { status: "ok", ctx: { supabase, user: data.user } };
+  // getClaims vérifie la signature du jeton localement (clés asymétriques du projet,
+  // mises en cache) : pas d'aller-retour vers Supabase à chaque page. Avec une clé
+  // symétrique, Supabase repasse automatiquement par le serveur d'authentification.
+  const { data, error } = await supabase.auth.getClaims();
+  const id = data?.claims?.sub;
+  const email = data?.claims?.email;
+  if (error || typeof id !== "string" || !id) return { status: "unauthenticated" };
+  if (typeof email !== "string" || !isAdminEmail(email)) return { status: "forbidden" };
+  return { status: "ok", ctx: { supabase, user: { id, email: email.toLowerCase() } } };
 });
 
 export async function getAdminOrNull(): Promise<AdminContext | null> {
