@@ -46,3 +46,16 @@ Une boîte sans identifiants affiche « pas encore branchée » : on peut active
 - Connexion : 8 essais par 15 minutes et par IP, messages d'erreur génériques, mot de passe de 12 caractères minimum (minuscule, majuscule, chiffre).
 - `proxy.ts` (limité à `/admin` et `/auth`) rafraîchit la session et renvoie vers la connexion ; chaque page, action et route revérifie l'accès côté serveur.
 - Déconnexion : les notifications de l'appareil de cette session sont supprimées.
+
+## Modèles d'e-mails
+
+`/admin/emails` (lien « Modèles d'e-mails » en haut de la messagerie) montre les e-mails envoyés par les formulaires du site (notifications contact et devis, confirmations contact, devis et rappel), en version ordinateur, mobile et texte, avec des données fictives. Rien n'est envoyé depuis cette page : elle appelle les mêmes fonctions que les formulaires (`lib/form-emails.ts`).
+
+## « La boîte refuse l'identifiant ou le mot de passe »
+
+Sous le message, l'espace affiche l'identifiant et le serveur utilisés (jamais le mot de passe). Vérifier dans Vercel :
+- `..._USERNAME` = l'adresse complète de la boîte ;
+- `..._PASSWORD` = le mot de passe de la boîte mail (pas celui du compte de l'hébergeur) ;
+- le serveur : une boîte encore chez Hostinger demande `..._IMAP_HOST=imap.hostinger.com` et `..._SMTP_HOST=smtp.hostinger.com`, sinon c'est `mail.infomaniak.com` par défaut.
+
+Puis redéployer.
