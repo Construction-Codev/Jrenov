@@ -11,8 +11,8 @@ export default async function EmailPreviewPage({ searchParams }: { searchParams:
   await requireAdmin();
   const id = isEmailPreviewId(modele) ? modele : "contact";
   const email = renderEmailPreview(id);
-  // Document complet pour l'iframe isolée (sandbox vide : ni script, ni lien actif).
-  const doc = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="margin:0;background:#fff">${email.html}</body></html>`;
+  // Document complet affiché dans une iframe isolée (sandbox vide : ni script, ni lien actif).
+  const doc = email.html;
 
   return (
     <div className="mx-auto max-w-6xl px-3 pb-12 sm:px-6">
@@ -51,11 +51,11 @@ export default async function EmailPreviewPage({ searchParams }: { searchParams:
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_375px]">
         <section aria-labelledby="apercu-ordinateur">
           <h2 id="apercu-ordinateur" className="mb-2 text-xs font-bold tracking-wide text-slate-500 uppercase">Ordinateur</h2>
-          <iframe title={`Aperçu ordinateur : ${email.label}`} srcDoc={doc} sandbox="" className="h-[760px] w-full rounded-xl border border-slate-200 bg-white shadow-sm" />
+          <iframe title={`Aperçu ordinateur : ${email.label}`} srcDoc={doc} sandbox="" className="h-[1250px] w-full rounded-xl border border-slate-200 bg-white shadow-sm" />
         </section>
         <section aria-labelledby="apercu-mobile">
           <h2 id="apercu-mobile" className="mb-2 text-xs font-bold tracking-wide text-slate-500 uppercase">Mobile (375 px)</h2>
-          <iframe title={`Aperçu mobile : ${email.label}`} srcDoc={doc} sandbox="" className="mx-auto block h-[760px] w-[375px] max-w-full rounded-[2rem] border-8 border-slate-900 bg-white shadow-sm" />
+          <iframe title={`Aperçu mobile : ${email.label}`} srcDoc={doc} sandbox="" className="mx-auto block h-[1250px] w-[375px] max-w-full rounded-[2rem] border-8 border-slate-900 bg-white shadow-sm" />
         </section>
       </div>
 

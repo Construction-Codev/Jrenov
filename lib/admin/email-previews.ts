@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { EMAIL_LOGO_PATH, emailContext, type EmailContext } from "@/lib/email-templates";
 import { buildConfirmationEmail, buildContactEmail, buildQuoteEmail } from "@/lib/form-emails";
 import type { ContactData, QuoteData } from "@/lib/form-security/validation";
 
@@ -24,6 +27,17 @@ const QUOTE: QuoteData = {
 };
 
 const FROM = "Jrenov <contact@jrenov.com>";
+const RECEIVED = new Date("2026-11-23T14:32:00+01:00");
+
+/** Logo intégré (data:) : l'aperçu isolé ne dépend d'aucune ressource en ligne. */
+function previewContext(): EmailContext {
+  try {
+    const logo = readFileSync(path.join(process.cwd(), "public", EMAIL_LOGO_PATH));
+    return emailContext(`data:image/png;base64,${logo.toString("base64")}`);
+  } catch {
+    return emailContext();
+  }
+}
 
 export interface EmailPreview {
   id: string;
@@ -36,7 +50,7 @@ export interface EmailPreview {
   text?: string;
 }
 
-export const EMAIL_PREVIEW_IDS = ["contact", "devis", "confirmation-contact", "confirmation-devis", "confirmation-rappel"] as const;
+export const EMAIL_PREVIEW_IDS = ["contact", "rappel", "devis", "confirmation-contact", "confirmation-devis", "confirmation-rappel"] as const;
 export type EmailPreviewId = (typeof EMAIL_PREVIEW_IDS)[number];
 
 export function isEmailPreviewId(value: unknown): value is EmailPreviewId {
@@ -47,20 +61,23 @@ const TEAM = "Jrenov (contact@jrenov.com)";
 const VISITOR = "Le visiteur (adresse saisie dans le formulaire)";
 
 export function renderEmailPreview(id: EmailPreviewId): EmailPreview {
+  const ctx = previewContext();
   switch (id) {
-    case "contact": {
-      const email = buildContactEmail(CONTACT);
-      return { id, label: "Contact : notification", form: "Formulaire de contact", recipient: TEAM, replyTo: "Adresse du visiteur", subject: email.subject, html: email.html };
+    case "contact":
+    case "rappel": {
+      const callback = id === "rappel";
+      const email = buildContactEmail(callback ? { ...CONTACT, sujet: "rappel", message: "Demande de rappel depuis le site JRENOV." } : CONTACT, ctx, RECEIVED);
+      return { id, label: callback ? "Rappel : notification" : "Contact : notification", form: callback ? "Demande de rappel" : "Formulaire de contact", recipient: TEAM, replyTo: "Adresse du visiteur", subject: email.subject, html: email.html, text: email.text };
     }
     case "devis": {
-      const email = buildQuoteEmail(QUOTE);
-      return { id, label: "Devis : notification", form: "Formulaire de devis", recipient: "Jrenov (adresse CONTACT_EMAIL_TO)", replyTo: "Adresse du visiteur", subject: email.subject, html: email.html };
+      const email = buildQuoteEmail(QUOTE, ctx, RECEIVED);
+      return { id, label: "Devis : notification", form: "Formulaire de devis", recipient: "Jrenov (adresse CONTACT_EMAIL_TO)", replyTo: "Adresse du visiteur", subject: email.subject, html: email.html, text: email.text };
     }
     case "confirmation-contact":
     case "confirmation-devis":
     case "confirmation-rappel": {
       const kind = id === "confirmation-contact" ? "contact" : id === "confirmation-devis" ? "devis" : "rappel";
-      const email = buildConfirmationEmail(CONTACT.email, kind, FROM);
+      const email = buildConfirmationEmail(CONTACT.email, kind, FROM, ctx);
       const form = kind === "contact" ? "Formulaire de contact" : kind === "devis" ? "Formulaire de devis" : "Demande de rappel (formulaire de contact)";
       const label = kind === "contact" ? "Contact : confirmation" : kind === "devis" ? "Devis : confirmation" : "Rappel : confirmation";
       return { id, label, form, recipient: VISITOR, replyTo: "contact@jrenov.com", subject: email.subject, html: email.html, text: email.text };
