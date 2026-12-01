@@ -1,4 +1,5 @@
 import { MailboxError } from "@/lib/admin/mail-client";
+import type { MailboxConfig } from "@/lib/admin/mailboxes";
 
 const TEXT: Record<MailboxError["kind"], string> = {
   unauthorized: "La boîte refuse l'identifiant ou le mot de passe enregistrés. Il faut vérifier la configuration.",
@@ -9,6 +10,12 @@ const TEXT: Record<MailboxError["kind"], string> = {
 
 export function mailboxErrorText(error: unknown): string {
   return error instanceof MailboxError ? TEXT[error.kind] : "Une erreur est survenue en lisant la boîte.";
+}
+
+/** Détail de connexion affiché sous une erreur d'accès (jamais le mot de passe). */
+export function mailboxConnectionHint(error: unknown, config: MailboxConfig): string | null {
+  if (!(error instanceof MailboxError) || (error.kind !== "unauthorized" && error.kind !== "unavailable")) return null;
+  return `Identifiant utilisé : ${config.address}, serveur ${config.imap.host}:${config.imap.port}. L'identifiant doit être l'adresse complète et le mot de passe celui de la boîte mail chez son hébergeur actuel.`;
 }
 
 export function Notice({ children, tone = "warning" }: { children: React.ReactNode; tone?: "warning" | "success" }) {
