@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Phone, MapPin, Clock, Mail, ShieldCheck } from "lucide-react";
+import { Phone, MapPin, Clock, Mail, ShieldCheck, LockKeyhole } from "lucide-react";
 import { LOCAL_AREA_INDEX } from "@/data/local-area-index";
 import ManageCookiesButton from "@/components/ManageCookiesButton";
 import { BUSINESS, PHONE_HREF } from "@/lib/site";
@@ -143,6 +143,16 @@ export default function Footer() {
             <ManageCookiesButton className="inline-flex min-h-8 items-center hover:text-slate-300 transition" />
             <Link href="/devis" className="inline-flex min-h-8 items-center hover:text-slate-300 transition">
               Demander un devis
+            </Link>
+            <Link
+              href="/admin/connexion"
+              prefetch={false}
+              rel="nofollow"
+              aria-label="Accéder à l'espace administrateur"
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-1 hover:border-amber-400/60 hover:text-slate-300 transition"
+            >
+              <LockKeyhole className="h-3.5 w-3.5" aria-hidden />
+              Espace admin
             </Link>
           </div>
         </div>
