@@ -10,11 +10,28 @@ Adresse : `https://www.jrenov.com/admin` (non indexée, exclue de robots.txt, sa
 - Ouvrir un message de « Reçus » le marque comme lu. CODE-V OS lit la boîte de prospection en lecture seule (STOP, réponses) : les deux ne se gênent pas.
 - Les e-mails sont affichés en texte brut uniquement (aucun HTML reçu n'est exécuté). Les pièces jointes sont toujours servies en téléchargement.
 
+## Connexion (Supabase)
+
+- Connexion par e-mail et mot de passe (Supabase Auth), « mot de passe oublié » par e-mail. Inscription publique désactivée : les comptes sont créés dans Supabase (Authentication > Users).
+- Seules les adresses listées dans `ADMIN_EMAILS` ont accès, revérifiées à chaque page, action, téléchargement et notification.
+- Supabase ne stocke que les abonnements aux notifications et l'anti-doublon du webhook (`supabase/migrations/20261201000000_admin_space.sql`, RLS sans politique : accès par la clé secrète côté serveur uniquement). Aucun contenu d'e-mail.
+- Supabase > Authentication > URL Configuration : Site URL `https://www.jrenov.com`, Redirect URL `https://www.jrenov.com/auth/callback`.
+
+## Application installable et notifications
+
+- `/admin-app/manifest.webmanifest` (portée `/admin/`) : iPhone, Partager > « Sur l'écran d'accueil » ; Android, menu > « Installer l'application ».
+- Bouton « Activer les notifications » en haut de l'espace (sur iPhone, depuis l'application installée). Clés VAPID dérivées de `SUPABASE_SECRET_KEY` (aucune variable de plus).
+- Signal « nouveau mail » : dans Infomaniak, chaque boîte redirige une copie de ses mails vers l'adresse de réception Resend du compte Resend du site ; Resend appelle `/api/webhooks/resend/inbound` (événement `email.received`, signature vérifiée avec `RESEND_INBOUND_WEBHOOK_SECRET`). La notification ouvre l'onglet concerné (Prospection si le destinataire est la boîte de prospection). MX et DNS inchangés.
+
 ## Variables d'environnement (Vercel, projet du site Jrenov)
 
 | Variable | Rôle |
 |---|---|
-| `ADMIN_PASSWORD` | Mot de passe de l'espace (12 caractères minimum, sinon l'espace reste fermé). Le changer déconnecte toutes les sessions. |
+| `NEXT_PUBLIC_SUPABASE_URL` | URL du projet Supabase « jrenov » |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Clé publique (sb_publishable_…) |
+| `SUPABASE_SECRET_KEY` | Clé secrète (sb_secret_…), serveur uniquement |
+| `ADMIN_EMAILS` | Adresse(s) autorisée(s), séparées par des virgules |
+| `RESEND_INBOUND_WEBHOOK_SECRET` | Secret de signature (whsec_…) du webhook Resend `email.received` |
 | `ADMIN_MAILBOX_MAIN_USERNAME` | Adresse complète de la boîte principale (contact@jrenov.com) |
 | `ADMIN_MAILBOX_MAIN_PASSWORD` | Mot de passe de cette boîte |
 | `ADMIN_MAILBOX_PROSPECTION_USERNAME` | Adresse de la boîte de prospection |
@@ -26,5 +43,6 @@ Une boîte sans identifiants affiche « pas encore branchée » : on peut active
 
 ## Sécurité
 
-- Connexion par mot de passe unique, 5 essais par 15 minutes et par IP, cookie `httpOnly`, `Secure`, `SameSite=Strict`, limité à `/admin`, valable 30 jours.
-- Chaque page, action et téléchargement revérifie la session côté serveur.
+- Connexion : 8 essais par 15 minutes et par IP, messages d'erreur génériques, mot de passe de 12 caractères minimum (minuscule, majuscule, chiffre).
+- `proxy.ts` (limité à `/admin` et `/auth`) rafraîchit la session et renvoie vers la connexion ; chaque page, action et route revérifie l'accès côté serveur.
+- Déconnexion : les notifications de l'appareil de cette session sont supprimées.

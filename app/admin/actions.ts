@@ -1,41 +1,89 @@
 "use server";
 
-import { cookies, headers } from "next/headers";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { isAdmin } from "@/lib/admin/auth";
-import { ADMIN_COOKIE, SESSION_DURATION_MS, configuredPassword, createSessionToken, passwordMatches } from "@/lib/admin/session";
+import { checkAdmin, isAdmin } from "@/lib/admin/auth";
+import { createServiceClient, createSessionClient } from "@/lib/supabase/server";
 import { getMailboxConfig, isMailboxId } from "@/lib/admin/mailboxes";
 import { MailboxError, getMessage, sendMail } from "@/lib/admin/mail-client";
 import { buildReferences, checkAttachments, folderFromParam, parseRecipients, quoteOriginal, replySubject, uidFromParam } from "@/lib/admin/mail-format";
 import { checkRateLimit, getClientIp, rateLimitKey } from "@/lib/form-security/rate-limit";
+import { SITE_URL } from "@/lib/site";
+import { passwordProblem } from "@/lib/admin/password";
 
-export type FormState = { error: string } | null;
+export type FormState = { error: string } | { message: string } | null;
 
-const LOGIN_LIMIT = { limit: 5, windowMs: 15 * 60 * 1000 };
+const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,253}\.[^\s@]{2,}$/;
+
+async function limited(form: string, limit: number, windowMs: number): Promise<number | null> {
+  const ip = getClientIp(await headers());
+  const result = checkRateLimit(rateLimitKey(form, ip), { limit, windowMs });
+  return result.ok ? null : Math.ceil(result.retryAfterSeconds / 60);
+}
 
 export async function login(_prev: FormState, formData: FormData): Promise<FormState> {
-  const password = configuredPassword();
-  if (!password) return { error: "L'espace admin n'est pas encore activé (mot de passe non configuré)." };
-  const ip = getClientIp(await headers());
-  const limit = checkRateLimit(rateLimitKey("admin-login", ip), LOGIN_LIMIT);
-  if (!limit.ok) return { error: `Trop d'essais. Réessayez dans ${Math.ceil(limit.retryAfterSeconds / 60)} min.` };
-  const input = formData.get("password");
-  if (typeof input !== "string" || input.length > 200 || !passwordMatches(input, password)) {
-    return { error: "Mot de passe incorrect." };
+  const supabase = await createSessionClient();
+  if (!supabase) return { error: "L'espace admin n'est pas encore activé (base non configurée)." };
+  const wait = await limited("admin-login", 8, 15 * 60 * 1000);
+  if (wait) return { error: `Trop d'essais. Réessayez dans ${wait} min.` };
+  const email = String(formData.get("email") ?? "").trim().toLowerCase().slice(0, 254);
+  const password = String(formData.get("password") ?? "").slice(0, 200);
+  if (!EMAIL.test(email) || !password) return { error: "E-mail ou mot de passe incorrect." };
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  // Message volontairement générique (pas d'indication sur l'existence du compte).
+  if (error) return { error: "E-mail ou mot de passe incorrect." };
+  const check = await checkAdmin();
+  if (check.status !== "ok") {
+    await supabase.auth.signOut();
+    return { error: "Ce compte n'a pas accès à l'espace admin." };
   }
-  (await cookies()).set(ADMIN_COOKIE, createSessionToken(password), {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    path: "/admin",
-    maxAge: Math.floor(SESSION_DURATION_MS / 1000),
-  });
   redirect("/admin/boite");
 }
 
 export async function logout(): Promise<void> {
-  (await cookies()).delete({ name: ADMIN_COOKIE, path: "/admin" });
+  const supabase = await createSessionClient();
+  if (supabase) {
+    // Plus de notifications sur l'appareil de cette session après la déconnexion.
+    try {
+      const { data } = await supabase.auth.getClaims();
+      const userId = data?.claims?.sub;
+      const sessionId = data?.claims?.session_id;
+      if (typeof userId === "string" && typeof sessionId === "string") {
+        await createServiceClient()?.from("admin_push_subscriptions").delete().eq("user_id", userId).eq("session_id", sessionId);
+      }
+    } catch {
+      // la déconnexion passe avant tout
+    }
+    await supabase.auth.signOut();
+  }
   redirect("/admin/connexion");
+}
+
+export async function requestPasswordReset(_prev: FormState, formData: FormData): Promise<FormState> {
+  const supabase = await createSessionClient();
+  if (!supabase) return { error: "L'espace admin n'est pas encore activé." };
+  const email = String(formData.get("email") ?? "").trim().toLowerCase().slice(0, 254);
+  if (!EMAIL.test(email)) return { error: "Adresse e-mail invalide." };
+  const wait = await limited("admin-reset", 3, 60 * 60 * 1000);
+  if (wait) return { error: "Trop de demandes. Réessayez plus tard." };
+  await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${SITE_URL}/auth/callback?next=/admin/nouveau-mot-de-passe`,
+  });
+  // Réponse identique que le compte existe ou non.
+  return { message: "Si un compte correspond à cette adresse, un lien vient d'être envoyé par e-mail." };
+}
+
+export async function updatePassword(_prev: FormState, formData: FormData): Promise<FormState> {
+  const supabase = await createSessionClient();
+  if (!supabase) return { error: "L'espace admin n'est pas encore activé." };
+  const password = String(formData.get("password") ?? "");
+  const problem = passwordProblem(password, String(formData.get("confirm") ?? ""));
+  if (problem) return { error: problem };
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return { error: "Lien expiré. Recommencez « Mot de passe oublié »." };
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: "Impossible de modifier le mot de passe. Réessayez." };
+  redirect("/admin/boite");
 }
 
 function text(formData: FormData, name: string, max: number): string {
