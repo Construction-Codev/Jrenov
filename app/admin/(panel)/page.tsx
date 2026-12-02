@@ -10,6 +10,7 @@ import { KIND_LABELS, displayStatus, euros, frDate } from "@/lib/billing/model";
 import { billingStats, getSettings, settingsErrors, type BillingStats } from "@/lib/billing/store";
 import { createDocumentAction } from "@/app/admin/billing-actions";
 import { Alert, Card, PageHeader, Stat, StatusBadge, btn } from "@/components/admin/ui";
+import LiveRefresh from "@/components/admin/LiveRefresh";
 
 export const metadata = { title: "Tableau de bord" };
 
@@ -87,6 +88,7 @@ export default async function DashboardPage() {
 
   return (
     <>
+      <LiveRefresh />
       <PageHeader title={`Bonjour ${firstName}`} description="Vue d'ensemble de l'activité de Jrenov : messages, devis, factures et encaissements."
         actions={<a href={SITE_URL} target="_blank" rel="noopener" className={btn.secondary}><ExternalLink className="h-4 w-4" /> Voir le site</a>} />
 

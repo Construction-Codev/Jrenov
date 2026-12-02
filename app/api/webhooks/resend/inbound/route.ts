@@ -3,6 +3,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { getMailboxConfig, MAILBOX_LABELS } from "@/lib/admin/mailboxes";
 import { mailboxForRecipients, senderLabel, verifyResendSignature } from "@/lib/admin/inbound";
 import { notifyAdminsLater } from "@/lib/admin/push";
+import { signalMailbox } from "@/lib/admin/signals";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,7 +11,7 @@ export const dynamic = "force-dynamic";
 /**
  * Signal « nouveau mail » : Infomaniak redirige une copie de chaque mail reçu vers
  * l'adresse de réception Resend ; Resend appelle ce webhook (signature Svix vérifiée)
- * et on notifie le téléphone de Jason. Le mail lui-même reste dans la boîte Infomaniak :
+ * et on notifie le téléphone de Jason (et l'espace admin ouvert, en direct). Le mail lui-même reste dans la boîte Infomaniak :
  * rien n'est stocké ici, à part l'identifiant de l'événement (anti-doublon).
  */
 export async function POST(request: Request) {
@@ -50,5 +51,7 @@ export async function POST(request: Request) {
     url: `/admin/${box}`,
     tag: `${box}-${MAILBOX_LABELS[box]}`,
   });
+  // Espace admin ouvert : la liste se met à jour aussitôt.
+  await signalMailbox(box);
   return NextResponse.json({ ok: true });
 }

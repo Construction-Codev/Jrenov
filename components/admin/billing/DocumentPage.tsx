@@ -13,6 +13,7 @@ import {
 import DocumentEditor from "@/components/admin/billing/DocumentEditor";
 import { ConfirmButton, PaymentForm, SendForm } from "@/components/admin/billing/DocumentForms";
 import { Alert, Card, PageHeader, StatusBadge, btn, input } from "@/components/admin/ui";
+import LiveRefresh from "@/components/admin/LiveRefresh";
 
 const DONE: Record<string, { tone: "success" | "warning"; text: string }> = {
   emis: { tone: "success", text: "Document numéroté et archivé. Vous pouvez maintenant l'envoyer au client." },
@@ -34,6 +35,8 @@ function eventDetail(type: string, detail: Record<string, unknown>): string {
 }
 
 const at = (iso: string) => new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" }).format(new Date(iso));
+
+const LIVE_BOXES = ["facturation"];
 
 export default async function DocumentPage({ id, section, query }: { id: string; section: "devis" | "factures"; query: Record<string, string | string[] | undefined> }) {
   const db = createServiceClient();
@@ -86,6 +89,7 @@ export default async function DocumentPage({ id, section, query }: { id: string;
 
   return (
     <>
+      {doc.kind === "devis" && <LiveRefresh boxes={LIVE_BOXES} />}
       <PageHeader back={back} title={`${label} ${doc.number}`}
         description={`${doc.client.name} · ${frDate(doc.docDate)} · ${euros(doc.totalTtcCents)} TTC`}
         actions={

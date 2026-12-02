@@ -8,6 +8,8 @@ import {
   BASE_TEMPLATES, documentEmail, fillTemplate, mergeTemplates, signatureCodeEmail, signedCustomerEmail, signedTeamEmail, templateValues,
   type EmailTemplateId,
 } from "@/lib/billing/emails";
+import { outgoingEmail } from "@/lib/admin/outgoing-emails";
+import { replySubject } from "@/lib/admin/mail-format";
 
 /**
  * Aperçu des e-mails envoyés par les formulaires du site, avec des données fictives
@@ -59,12 +61,14 @@ export const EMAIL_PREVIEW_IDS = [
   "contact", "rappel", "devis", "confirmation-contact", "confirmation-devis", "confirmation-rappel",
   "devis_envoi", "devis_relance", "acompte_envoi", "facture_envoi", "facture_relance", "paiement_merci", "avoir_envoi",
   "signature-code", "devis-signe-client", "devis-signe-equipe",
+  "messagerie-nouveau", "messagerie-reponse", "messagerie-reponse-devis", "messagerie-reponse-contact", "messagerie-transfert",
 ] as const;
 
 export const EMAIL_PREVIEW_GROUPS: { label: string; ids: readonly EmailPreviewId[] }[] = [
   { label: "Formulaires du site", ids: ["contact", "rappel", "devis", "confirmation-contact", "confirmation-devis", "confirmation-rappel"] },
   { label: "Devis et factures", ids: ["devis_envoi", "devis_relance", "acompte_envoi", "facture_envoi", "facture_relance", "paiement_merci", "avoir_envoi"] },
   { label: "Signature électronique", ids: ["signature-code", "devis-signe-client", "devis-signe-equipe"] },
+  { label: "Messagerie (envoyés depuis l'espace admin)", ids: ["messagerie-nouveau", "messagerie-reponse", "messagerie-reponse-devis", "messagerie-reponse-contact", "messagerie-transfert"] },
 ];
 
 const DOC_KIND: Record<EmailTemplateId, BillingDocument["kind"]> = {
@@ -148,6 +152,35 @@ export function renderEmailPreview(id: EmailPreviewId, savedTemplates: Record<st
     case "devis-signe-equipe": {
       const email = signedTeamEmail(sampleBillingDocument("devis"), "Camille Martin", "https://www.jrenov.com/admin/devis/exemple", ctx);
       return { id, label: "Devis signé : Jrenov", form: "Signature électronique", recipient: TEAM, replyTo: "—", subject: email.subject, html: email.html, text: email.text };
+    }
+    case "messagerie-nouveau": {
+      const subject = "Passage pour le diagnostic de votre toiture";
+      const email = outgoingEmail({ kind: "message", subject, body: "Bonjour Madame Martin,\n\nComme convenu au téléphone, je passerai jeudi 4 décembre vers 9 h pour le diagnostic de votre toiture.\n\nPrévoyez un accès aux combles si possible.", fromAddress: "contact@jrenov.com" }, ctx);
+      return { id, label: "Nouveau message", form: "Messagerie : « Nouveau message »", recipient: "Le destinataire saisi", replyTo: "contact@jrenov.com", subject, html: email.html, text: email.text };
+    }
+    case "messagerie-reponse": {
+      const original = { subject: "Question sur les gouttières", text: "Bonjour,\n\nPosez-vous aussi des gouttières en zinc ? J'habite à Meyzieu.\n\nMerci,\nJulien", from: "Julien Durand <julien.durand@example.org>", date: RECEIVED };
+      const subject = replySubject(original.subject);
+      const email = outgoingEmail({ kind: "reply", subject, body: "Bonjour Julien,\n\nOui, nous posons des gouttières en zinc et intervenons à Meyzieu. Je peux passer prendre les mesures la semaine prochaine pour vous établir un devis gratuit.", fromAddress: "contact@jrenov.com", original, quote: true }, ctx);
+      return { id, label: "Réponse à un message", form: "Messagerie : « Répondre »", recipient: "L'expéditeur du message", replyTo: "contact@jrenov.com", subject, html: email.html, text: email.text };
+    }
+    case "messagerie-reponse-devis":
+    case "messagerie-reponse-contact": {
+      const devis = id === "messagerie-reponse-devis";
+      const notification = devis ? buildQuoteEmail(QUOTE, ctx, RECEIVED) : buildContactEmail(CONTACT, ctx, RECEIVED);
+      const original = { subject: notification.subject, text: notification.text, from: FROM, date: RECEIVED };
+      const subject = devis ? "Votre demande de devis · Jrenov" : "Votre demande · Jrenov";
+      const body = devis
+        ? "Bonjour Monsieur Durand,\n\nMerci pour votre demande. Je vous propose de passer mardi en fin de journée pour prendre les mesures de vos gouttières ; le devis vous sera envoyé dans la foulée."
+        : "Bonjour Camille,\n\nMerci pour votre message. Je peux passer demain matin pour vérifier les tuiles et poser une bâche si besoin.";
+      const email = outgoingEmail({ kind: "form-reply", subject, body, fromAddress: "contact@jrenov.com", original, quote: true }, ctx);
+      return { id, label: devis ? "Réponse à une demande de devis" : "Réponse à une demande de contact", form: "Messagerie : « Répondre » à une demande reçue par le site", recipient: "Le visiteur (adresse saisie dans le formulaire)", replyTo: "contact@jrenov.com", subject, html: email.html, text: email.text };
+    }
+    case "messagerie-transfert": {
+      const subject = "Tr: Facture fournisseur tuiles";
+      const body = "Bonjour,\n\nJe vous transfère la facture ci-dessous pour la comptabilité.\n\n---------- Message transféré ----------\nDe : Négoce Matériaux <factures@example.com>\nObjet : Facture fournisseur tuiles\n\nVeuillez trouver ci-joint notre facture n° 2026-118.";
+      const email = outgoingEmail({ kind: "forward", subject, body, fromAddress: "contact@jrenov.com" }, ctx);
+      return { id, label: "Message transféré", form: "Messagerie : « Transférer »", recipient: "Le destinataire saisi", replyTo: "contact@jrenov.com", subject, html: email.html, text: email.text };
     }
     default:
       throw new Error("Modèle inconnu");

@@ -6,6 +6,7 @@ import { getMessage, type FullMessage, type MessageOperation } from "@/lib/admin
 import { folderFromParam, folderParam, formatDate, formatSize, replySubject, uidFromParam, type FolderKind } from "@/lib/admin/mail-format";
 import { messageOperation } from "@/app/admin/actions";
 import ComposeForm from "@/components/admin/ComposeForm";
+import { OUTGOING_LABELS, formReplySubject, formRequest, outgoingKind } from "@/lib/admin/outgoing-emails";
 import EmailFrame from "@/components/admin/EmailFrame";
 import { Notice, mailboxErrorText } from "@/components/admin/MailboxError";
 
@@ -66,6 +67,7 @@ export default async function MessagePage({ params, searchParams }: Props) {
   const attachmentHref = (index: number, preview = false) =>
     `/admin/${box}/piece-jointe?dossier=${folderParam(folder)}&uid=${uid}&i=${index}${preview ? "&apercu=1" : ""}`;
   const canReply = folder !== "sent" && folder !== "trash";
+  const fromForm = formRequest(message);
 
   return (
     <div className="space-y-4">
@@ -138,7 +140,9 @@ export default async function MessagePage({ params, searchParams }: Props) {
             folder={folderParam(folder)}
             defaultTo={replyTarget.map((p) => p.address).join(", ")}
             defaultCc={replyAllCc.join(", ")}
-            defaultSubject={replySubject(message.subject)}
+            defaultSubject={fromForm ? formReplySubject(fromForm) : replySubject(message.subject)}
+            templateLabel={OUTGOING_LABELS[outgoingKind("reply", message)]}
+            quoteLabel={fromForm ? "Rappeler la demande du client" : undefined}
           />
         </section>
       )}

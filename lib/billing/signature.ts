@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getMailboxConfig } from "@/lib/admin/mailboxes";
 import { sendMail } from "@/lib/admin/mail-client";
 import { notifyAdminsLater } from "@/lib/admin/push";
+import { signalMailbox } from "@/lib/admin/signals";
 import { SITE_URL } from "@/lib/site";
 import { euros, money, parisToday, type BillingDocument } from "@/lib/billing/model";
 import { buildSignatureProof } from "@/lib/billing/pdf";
@@ -170,6 +171,7 @@ export async function confirmSignature(db: SupabaseClient, token: string, input:
       if (team) await sendFromMainBox(team.address, signedTeamEmail(doc, name, adminUrl), attachments);
     })(),
   ]);
+  await signalMailbox("facturation");
   notifyAdminsLater({ title: `Devis ${doc.number} signé`, body: `${doc.client.name} · ${euros(doc.totalTtcCents)} TTC`, url: `/admin/devis/${doc.id}`, tag: `devis-${doc.id}` });
   return { ok: true };
 }

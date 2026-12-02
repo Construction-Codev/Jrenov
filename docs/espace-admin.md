@@ -68,7 +68,16 @@ Puis redéployer.
 - Pièces jointes reçues : aperçu des images et PDF, téléchargement des autres.
 - Répondre, Transférer (avec les pièces jointes d'origine), Archiver, Marquer non lu, Corbeille, Remettre en réception, Supprimer définitivement (depuis la corbeille).
 - Pièces jointes à l'envoi : 8 fichiers, 15 Mo chacun, 20 Mo au total. Elles passent par un stockage privé Supabase (`admin-mail-uploads`, créé automatiquement avec la clé secrète) puis sont supprimées après l'envoi. Si ce stockage est indisponible, l'envoi direct reste possible jusqu'à 4 Mo.
-- La liste se met à jour seule (vérification légère toutes les 30 s, et au retour dans l'application) ; le nombre de non lus s'affiche dans le titre.
+- **En direct** : chaque mail reçu (webhook Resend), envoyé ou rangé depuis un autre écran, et chaque devis signé par un client, met à jour un signal dans Supabase (`admin_mail_signals`, migration `20261203000000_admin_live.sql`, aucun contenu d'e-mail). L'espace ouvert l'écoute par Supabase Realtime : liste, compteurs du menu, tableau de bord et page du devis se rafraîchissent en une seconde (pastille verte « Mise à jour en direct »). Sans Realtime, vérification légère toutes les 15 s (pastille orange) et au retour dans l'application ; le nombre de non lus s'affiche dans le titre.
+
+## Modèles des e-mails écrits dans la messagerie
+
+Case « Mettre en forme avec le modèle Jrenov » (cochée par défaut) : le texte saisi est envoyé dans le gabarit Jrenov (logo, couleurs, signature « L'équipe Jrenov », version texte jointe). Le modèle s'adapte à l'envoi :
+- **Nouveau message** : « Message de l'équipe Jrenov » ;
+- **Réponse** : « Réponse de l'équipe Jrenov », avec le message d'origine en encadré si « Inclure le message d'origine » est coché ;
+- **Réponse à une demande du site** (notification `[Demande de Devis]` ou `[Formulaire Site]`) : objet proposé « Votre demande de devis · Jrenov », titre « Suite à votre demande de devis / de rappel / à votre message », rappel du texte du client (jamais la notification interne), boutons « Appeler Jrenov » et « Voir nos réalisations » ;
+- **Transfert** : « Message transféré par Jrenov ».
+Décocher la case envoie le texte brut, comme avant. Aperçus dans Modèles d'e-mails > Messagerie.
 
 ## Vitesse
 

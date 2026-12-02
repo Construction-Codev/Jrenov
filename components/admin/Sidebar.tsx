@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { onMailSignal } from "@/lib/admin/live-client";
 import {
   ExternalLink, FileText, Gauge, Inbox, LogOut, MailCheck, Menu, Receipt, Send, Settings, Users, X,
 } from "lucide-react";
@@ -27,36 +28,46 @@ const NAV: (Item | Group)[] = [
 ];
 
 const POLL_MS = 20_000;
+const LIVE_POLL_MS = 60_000;
 
-/** Non lus des deux boîtes, rafraîchis en continu (onglet visible). */
+/** Non lus des deux boîtes : en direct (signal Realtime), sinon toutes les 20 s (onglet visible). */
 function useUnread(): Record<"boite" | "prospection", number> {
   const [counts, setCounts] = useState({ boite: 0, prospection: 0 });
+  const [live, setLive] = useState(false);
+  const check = useCallback(async () => {
+    if (document.visibilityState !== "visible") return;
+    const next = { boite: 0, prospection: 0 };
+    await Promise.all((["boite", "prospection"] as const).map(async (box) => {
+      try {
+        const response = await fetch(`/admin/${box}/etat`, { cache: "no-store" });
+        if (!response.ok) return;
+        const data = (await response.json()) as { unseen?: number };
+        next[box] = typeof data.unseen === "number" ? data.unseen : 0;
+      } catch {
+        // hors ligne : nouvel essai au prochain passage
+      }
+    }));
+    setCounts(next);
+  }, []);
   useEffect(() => {
-    let stopped = false;
-    const check = async () => {
-      if (document.visibilityState !== "visible") return;
-      const next = { boite: 0, prospection: 0 };
-      await Promise.all((["boite", "prospection"] as const).map(async (box) => {
-        try {
-          const response = await fetch(`/admin/${box}/etat`, { cache: "no-store" });
-          if (!response.ok) return;
-          const data = (await response.json()) as { unseen?: number };
-          next[box] = typeof data.unseen === "number" ? data.unseen : 0;
-        } catch {
-          // hors ligne : nouvel essai au prochain passage
-        }
-      }));
-      if (!stopped) setCounts(next);
-    };
+    let debounce: ReturnType<typeof setTimeout> | null = null;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- premier relevé (asynchrone) des non lus
     void check();
-    const timer = setInterval(check, POLL_MS);
+    const unsubscribe = onMailSignal(() => {
+      if (debounce) clearTimeout(debounce);
+      debounce = setTimeout(() => void check(), 700);
+    }, setLive);
     document.addEventListener("visibilitychange", check);
     return () => {
-      stopped = true;
-      clearInterval(timer);
+      if (debounce) clearTimeout(debounce);
+      unsubscribe();
       document.removeEventListener("visibilitychange", check);
     };
-  }, []);
+  }, [check]);
+  useEffect(() => {
+    const timer = setInterval(() => void check(), live ? LIVE_POLL_MS : POLL_MS);
+    return () => clearInterval(timer);
+  }, [live, check]);
   return counts;
 }
 
