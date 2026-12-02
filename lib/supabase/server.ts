@@ -16,9 +16,11 @@ export function supabasePublicEnv(env: Record<string, string | undefined> = proc
 
 /** Client lié à la session de l'utilisateur (cookies). */
 export async function createSessionClient(): Promise<SupabaseClient | null> {
+  // Lecture des cookies en premier : les pages admin restent rendues à chaque requête,
+  // même lors d'un build sans variables Supabase.
+  const cookieStore = await cookies();
   const env = supabasePublicEnv();
   if (!env) return null;
-  const cookieStore = await cookies();
   return createServerClient(env.url, env.key, {
     cookies: {
       getAll() {

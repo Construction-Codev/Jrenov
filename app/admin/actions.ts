@@ -4,7 +4,9 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { checkAdmin, isAdmin } from "@/lib/admin/auth";
 import { createServiceClient, createSessionClient } from "@/lib/supabase/server";
-import { getMailboxConfig, isMailboxId } from "@/lib/admin/mailboxes";
+import { getMailboxConfig, isMailboxId, type MailboxId } from "@/lib/admin/mailboxes";
+import { signalMailbox } from "@/lib/admin/signals";
+import { outgoingEmail, outgoingKind, type OriginalMessage } from "@/lib/admin/outgoing-emails";
 import { MailboxError, applyOperation, getAllAttachments, getMessage, sendMail, type MessageOperation } from "@/lib/admin/mail-client";
 import {
   DIRECT_ATTACHMENTS_BYTES, MAX_ATTACHMENTS, MAX_ATTACHMENT_BYTES, MAX_ATTACHMENTS_BYTES,
@@ -41,7 +43,7 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
     await supabase.auth.signOut();
     return { error: "Ce compte n'a pas accès à l'espace admin." };
   }
-  redirect("/admin/boite");
+  redirect("/admin");
 }
 
 export async function logout(): Promise<void> {
@@ -191,15 +193,26 @@ async function send(box: string, config: NonNullable<ReturnType<typeof getMailbo
         contentType: file.type || undefined,
       })))),
     ];
+    const branded = formData.get("branded") === "on";
+    const quote = formData.get("quote") === "on";
+    let original: OriginalMessage | null = null;
     if (replyUid) {
-      const original = await getMessage(config, folder, replyUid);
-      inReplyTo = original.messageId;
-      references = buildReferences(original.references, original.messageId);
-      subject = subject || replySubject(original.subject);
-      if (formData.get("quote") === "on") {
-        const sender = original.from[0];
-        body += quoteOriginal(original.text, sender ? `${sender.name || sender.address} <${sender.address}>` : "", original.date);
-      }
+      const message = await getMessage(config, folder, replyUid);
+      inReplyTo = message.messageId;
+      references = buildReferences(message.references, message.messageId);
+      subject = subject || replySubject(message.subject);
+      const sender = message.from[0];
+      original = { subject: message.subject, text: message.text, from: sender ? `${sender.name || sender.address} <${sender.address}>` : "", date: message.date };
+    }
+    let html: string | undefined;
+    if (branded && subject) {
+      // Modèle Jrenov adapté : nouveau message, réponse, réponse à une demande du site, transfert.
+      const kind = outgoingKind(replyUid ? "reply" : forwardUid ? "forward" : "new", original);
+      const rendered = outgoingEmail({ kind, subject, body, fromAddress: config.address, original, quote });
+      html = rendered.html;
+      body = rendered.text;
+    } else if (original && quote) {
+      body += quoteOriginal(original.text, original.from, original.date);
     }
     if (forwardUid && formData.get("forwardAttachments") === "on") {
       const budget = MAX_ATTACHMENTS_BYTES - attachments.reduce((sum, file) => sum + file.content.length, 0);
@@ -209,7 +222,8 @@ async function send(box: string, config: NonNullable<ReturnType<typeof getMailbo
     if (attachments.reduce((sum, file) => sum + file.content.length, 0) > MAX_ATTACHMENTS_BYTES) {
       return { error: "Les pièces jointes dépassent 20 Mo au total." };
     }
-    await sendMail(config, { to, cc, subject, text: body, inReplyTo, references, attachments });
+    await sendMail(config, { to, cc, subject, text: body, html, inReplyTo, references, attachments });
+    await signalMailbox(box as MailboxId);
   } catch (error) {
     if (error instanceof MailboxError) return { error: error.kind === "too_large" && forwardUid ? "Les pièces jointes du message d'origine sont trop lourdes pour être transférées." : ERRORS[error.kind] };
     return { error: "L'envoi a échoué. Réessayez." };
@@ -233,6 +247,7 @@ export async function messageOperation(formData: FormData): Promise<void> {
   let result = DONE[operation];
   try {
     await applyOperation(config, folder, uid, operation);
+    await signalMailbox(box);
   } catch {
     result = "echec";
   }

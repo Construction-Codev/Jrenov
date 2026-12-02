@@ -11,7 +11,7 @@ const ERRORS: Record<string, string> = {
 };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ erreur?: string }> }) {
-  if (await isAdmin()) redirect("/admin/boite");
+  if (await isAdmin()) redirect("/admin");
   const error = ERRORS[(await searchParams).erreur ?? ""];
   return (
     <AuthCard title="Espace Jrenov" subtitle="Messagerie de l'entreprise.">

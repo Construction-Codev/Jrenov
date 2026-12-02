@@ -3,6 +3,7 @@ import { getMailboxConfig, type MailboxId } from "@/lib/admin/mailboxes";
 import { getMessage, type FullMessage } from "@/lib/admin/mail-client";
 import { folderFromParam, folderParam, forwardHeader, forwardSubject, uidFromParam } from "@/lib/admin/mail-format";
 import ComposeForm from "@/components/admin/ComposeForm";
+import { OUTGOING_LABELS } from "@/lib/admin/outgoing-emails";
 import { Notice, mailboxErrorText } from "@/components/admin/MailboxError";
 
 export const metadata = { title: "Nouveau message" };
@@ -43,12 +44,13 @@ export default async function NewMessagePage({ params, searchParams }: Props) {
               box={box}
               forwardUid={forwardUid!}
               forwardAttachmentCount={original.attachments.length}
+              templateLabel={OUTGOING_LABELS.forward}
               folder={folderParam(folder)}
               defaultSubject={forwardSubject(original.subject)}
               defaultText={forwardHeader({ from: people(original.from), to: people(original.to), subject: original.subject, date: original.date }, original.text)}
             />
           ) : (
-            <ComposeForm box={box} />
+            <ComposeForm box={box} templateLabel={OUTGOING_LABELS.message} defaultTo={typeof query.a === "string" && /^[^\s@<>"]{1,64}@[a-z0-9.-]{3,253}$/i.test(query.a) ? query.a : undefined} />
           )}
         </div>
       ) : (

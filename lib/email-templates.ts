@@ -219,11 +219,13 @@ export function signature(): Safe {
 </table>`);
 }
 
-export type Audience = "visitor" | "team";
+export type Audience = "visitor" | "team" | "customer" | "direct";
 
 export const FOOTER_NOTICE: Record<Audience, string> = {
   visitor: "Ce message vous a été envoyé automatiquement à la suite de votre demande sur le site Jrenov.",
   team: "Notification automatique envoyée par le site jrenov.com à la suite d'une demande reçue en ligne.",
+  customer: "Vous recevez ce message dans le cadre de votre projet avec Jrenov. Pour toute question, répondez simplement à cet e-mail.",
+  direct: "Message personnel de l'équipe Jrenov. Pour nous répondre, il suffit de répondre à cet e-mail.",
 };
 
 const ADDRESS = `${BUSINESS.address.streetAddress}, ${BUSINESS.address.postalCode} ${BUSINESS.address.addressLocality}`;

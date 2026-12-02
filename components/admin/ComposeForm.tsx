@@ -16,6 +16,9 @@ type Props = {
   defaultCc?: string;
   defaultSubject?: string;
   defaultText?: string;
+  /** Modèle Jrenov appliqué (nouveau message, réponse, réponse à une demande du site, transfert). */
+  templateLabel?: string;
+  quoteLabel?: string;
 };
 
 const field = "mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base";
@@ -54,7 +57,7 @@ async function attachFiles(formData: FormData, files: File[]): Promise<string | 
   return null;
 }
 
-export default function ComposeForm({ box, replyUid, forwardUid, forwardAttachmentCount = 0, folder, defaultTo = "", defaultCc = "", defaultSubject = "", defaultText = "" }: Props) {
+export default function ComposeForm({ box, replyUid, forwardUid, forwardAttachmentCount = 0, folder, defaultTo = "", defaultCc = "", defaultSubject = "", defaultText = "", templateLabel, quoteLabel }: Props) {
   const [state, action, pending] = useActionState<FormState, FormData>(sendMessage, null);
   const [files, setFiles] = useState<File[]>([]);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -129,7 +132,19 @@ export default function ComposeForm({ box, replyUid, forwardUid, forwardAttachme
       </label>
       {replyUid && (
         <label className="flex items-center gap-2 text-sm text-slate-700">
-          <input type="checkbox" name="quote" defaultChecked /> Inclure le message d&apos;origine
+          <input type="checkbox" name="quote" defaultChecked /> {quoteLabel ?? "Inclure le message d’origine"}
+        </label>
+      )}
+      {templateLabel && (
+        <label className="flex items-start gap-2 text-sm text-slate-700">
+          <input type="checkbox" name="branded" defaultChecked className="mt-0.5" />
+          <span>
+            Mettre en forme avec le modèle Jrenov · <strong>{templateLabel}</strong>
+            <span className="block text-xs text-slate-500">
+              Logo, couleurs et signature « L&apos;équipe Jrenov » ajoutés automatiquement.{" "}
+              <a href="/admin/emails?modele=messagerie-nouveau" target="_blank" className="underline">Voir les modèles</a>
+            </span>
+          </span>
         </label>
       )}
       {forwardUid && forwardAttachmentCount > 0 && (

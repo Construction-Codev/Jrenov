@@ -20,12 +20,12 @@ import { validateServiceContent } from "@/lib/service-content";
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NEXT_HTTP_ERROR_FALLBACK;404"); } }));
 
 describe("Architecture SEO locale", () => {
-  it("génère uniquement les routes connues, sans combinaisons service × ville", () => {
+  it("génère uniquement les routes connues, sans combinaisons service × ville", async () => {
     expect(() => validateLocalAreas()).not.toThrow();
     expect(() => validateServiceContent()).not.toThrow();
     expect(localParams().map((item) => item.localSlug).sort()).toEqual(LOCAL_AREAS.map((item) => item.slug).sort());
     for (const slug of Object.keys(LOCAL_GUIDANCE)) expect(LOCAL_AREAS.some((area) => area.slug === slug)).toBe(true);
-    const urls = sitemap().map((item) => item.url);
+    const urls = (await sitemap()).map((item) => item.url);
     expect(new Set(urls).size).toBe(urls.length);
     for (const service of SERVICES) expect(urls).toContain(`${SITE_URL}${service.href}`);
     for (const city of ["bron", "rillieux-la-pape"]) expect(urls).toContain(`${SITE_URL}/couvreur-${city}`);
@@ -107,9 +107,9 @@ describe("Routes des réalisations et données structurées", () => {
     expect(serializeJsonLd({ value: "</script>" })).not.toContain("<");
   });
 
-  it("prépare le fil d’Ariane de toutes les URL indexables", () => {
+  it("prépare le fil d’Ariane de toutes les URL indexables", async () => {
     const trails = getBreadcrumbTrails();
-    for (const entry of sitemap()) {
+    for (const entry of await sitemap()) {
       const path = new URL(entry.url).pathname;
       if (path !== "/") expect(trails[path]?.at(-1)?.href).toBe(path);
     }

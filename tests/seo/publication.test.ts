@@ -48,8 +48,8 @@ describe("Publication des nouvelles réalisations", () => {
     expect(publicationIssues(project, [invalid]).length).toBeGreaterThan(0);
   });
 
-  it("conserve les brouillons hors catalogue, sitemap et fil d’Ariane", () => {
-    const urls = sitemap().map((item) => item.url);
+  it("conserve les brouillons hors catalogue, sitemap et fil d’Ariane", async () => {
+    const urls = (await sitemap()).map((item) => item.url);
     const trails = getBreadcrumbTrails();
     expect(publishableProjects().every((project) => publicationIssues(project).length === 0)).toBe(true);
     for (const draft of projectDrafts.filter((item) => item.status === "draft")) {
