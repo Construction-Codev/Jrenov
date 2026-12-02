@@ -11,6 +11,7 @@ import AnalyticsEvents from "@/components/AnalyticsEvents";
 import GoogleTag from "@/components/GoogleTag";
 import ConsentBanner from "@/components/ConsentBanner";
 import MobileCallBar from "@/components/MobileCallBar";
+import SiteChrome from "@/components/SiteChrome";
 import {
   BUSINESS,
   DEFAULT_DESCRIPTION,
@@ -75,20 +76,25 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full flex flex-col bg-slate-50 text-slate-900">
         <JsonLd data={businessJsonLd()} />
         <JsonLd data={websiteJsonLd()} />
-        <Header />
-        <Breadcrumb trails={getBreadcrumbTrails()} />
+        <SiteChrome>
+          <Header />
+          <Breadcrumb trails={getBreadcrumbTrails()} />
+        </SiteChrome>
         <main className="flex-1">{children}</main>
-        <FacebookFeed />
-        <Footer />
-        <AnalyticsEvents />
-        <GoogleTag />
-        {/* Bas d'écran : bandeau cookies (si besoin) au-dessus de la barre d'appel mobile, sans chevauchement */}
-        <div className="sticky bottom-0 z-40 shadow-[0_-4px_12px_rgba(15,23,42,0.12)]">
-          <ConsentBanner />
-          <MobileCallBar />
-        </div>
-        <Analytics />
-        <SpeedInsights />
+        {/* Espace admin (/admin) : ni habillage public, ni mesure d'audience */}
+        <SiteChrome>
+          <FacebookFeed />
+          <Footer />
+          <AnalyticsEvents />
+          <GoogleTag />
+          {/* Bas d'écran : bandeau cookies (si besoin) au-dessus de la barre d'appel mobile, sans chevauchement */}
+          <div className="sticky bottom-0 z-40 shadow-[0_-4px_12px_rgba(15,23,42,0.12)]">
+            <ConsentBanner />
+            <MobileCallBar />
+          </div>
+          <Analytics />
+          <SpeedInsights />
+        </SiteChrome>
       </body>
     </html>
   );

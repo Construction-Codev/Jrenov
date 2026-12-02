@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/site";
 import Link from "next/link";
 import { posts, frenchDateToIso } from "@/lib/content";
+import { publishedSitePosts } from "@/lib/site-posts";
 import { Calendar, Clock, ArrowRight } from "lucide-react";
 import { remotePosts, type RemotePost } from "@/lib/codev-os";
 
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   }),
 };
 
-type ListedPost = (typeof posts)[number] | RemotePost;
+type ListedPost = (typeof posts)[number] | Awaited<ReturnType<typeof publishedSitePosts>>[number] | RemotePost;
 
 const editorialDate = (post: ListedPost) =>
   "editorialDate" in post && typeof post.editorialDate === "string" ? post.editorialDate : post.date;
@@ -23,9 +24,11 @@ const editorialDate = (post: ListedPost) =>
 export const revalidate = 900;
 
 export default async function BlogPage() {
-  const localSlugs = new Set(posts.map((post) => post.slug));
-  const agentPosts = (await remotePosts()).filter((post) => !localSlugs.has(post.slug));
-  const sortedPosts = [...posts, ...agentPosts].sort((a, b) =>
+  // Articles écrits dans l'espace admin et articles de l'Agent Blog : ajoutés à ceux déjà en ligne, triés ensemble par date.
+  const adminPosts = await publishedSitePosts().catch(() => []);
+  const knownSlugs = new Set([...posts, ...adminPosts].map((post) => post.slug));
+  const agentPosts = (await remotePosts()).filter((post) => !knownSlugs.has(post.slug));
+  const sortedPosts = [...posts, ...adminPosts, ...agentPosts].sort((a, b) =>
     (frenchDateToIso(editorialDate(b)) ?? "").localeCompare(frenchDateToIso(editorialDate(a)) ?? "")
   );
   return (
@@ -43,6 +46,12 @@ export default async function BlogPage() {
         <div className="grid md:grid-cols-2 gap-8">
           {sortedPosts.map((post) => (
             <article key={post.slug} className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between space-y-4">
+              {"cover" in post && post.cover && (
+                <Link href={`/blog/${post.slug}`} className="-mx-6 -mt-6 block overflow-hidden rounded-t-2xl">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- photo de chantier ajoutée depuis l'espace admin */}
+                  <img src={post.cover.url} alt={post.cover.alt} loading="lazy" className="aspect-[16/9] w-full object-cover" />
+                </Link>
+              )}
               <div className="space-y-3">
                 <div className="flex gap-4 text-xs text-slate-400">
                   {"editorialDate" in post && typeof post.editorialDate === "string" ? (
@@ -58,6 +67,9 @@ export default async function BlogPage() {
                 </div>
                 {"editorialDate" in post && typeof post.editorialDate === "string" && "topicMonth" in post && (
                   <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">Conseil pratique · {String(post.topicMonth)}</p>
+                )}
+                {"city" in post && post.city && (
+                  <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">Chantier · {post.city}</p>
                 )}
                 <h2 className="text-xl font-bold text-slate-900 hover:text-amber-600 transition">
                   <Link href={`/blog/${post.slug}`}>{post.title}</Link>

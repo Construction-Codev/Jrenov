@@ -109,6 +109,9 @@ export type RemotePost = {
   readTime: string;
   excerpt: string;
   content: string[];
+  /** Absents des articles de l'Agent Blog (présents sur ceux de l'espace admin) : déclarés pour le rendu commun. */
+  cover?: undefined;
+  city?: undefined;
 };
 
 const MONTHS = [

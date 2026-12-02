@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Espace admin : pièces jointes jusqu'à 4 Mo (Vercel plafonne le corps à 4,5 Mo)
+  experimental: {
+    serverActions: { bodySizeLimit: "4.4mb" },
+  },
   images: {
     remotePatterns: [
       // Images du flux Facebook (sous-domaines multiples, ex. scontent.xx.fbcdn.net)
@@ -13,6 +17,18 @@ const nextConfig: NextConfig = {
         hostname: '**.facebook.com',
       },
     ],
+  },
+  async headers() {
+    return [
+      {
+        // Service worker des notifications : servi depuis /admin-app/, actif sur /admin/
+        source: "/admin-app/sw.js",
+        headers: [
+          { key: "Service-Worker-Allowed", value: "/admin/" },
+          { key: "Cache-Control", value: "no-cache" },
+        ],
+      },
+    ];
   },
   async redirects() {
     // Anciens slugs accentués (404) → slugs ASCII
