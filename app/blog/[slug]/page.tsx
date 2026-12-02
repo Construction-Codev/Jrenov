@@ -9,10 +9,13 @@ import ArticleServiceLinks from "@/components/ArticleServiceLinks";
 import JsonLd from "@/components/JsonLd";
 import { blogPostingJsonLd } from "@/lib/structured-data";
 import { Calendar, Clock, ArrowLeft, User } from "lucide-react";
+import { remotePost } from "@/lib/codev-os";
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
+
+export const revalidate = 900;
 
 export async function generateStaticParams() {
   const adminPosts = await publishedSitePosts().catch(() => []);
@@ -21,9 +24,14 @@ export async function generateStaticParams() {
   }));
 }
 
-/** Article déjà en ligne, sinon article publié depuis l'espace admin. */
+/** Article déjà en ligne, sinon article publié depuis l'espace admin, sinon par l'Agent Blog (CODE-V OS). */
 async function findPost(slug: string) {
-  return posts.find((p) => p.slug === slug) ?? (await publishedSitePost(slug));
+  return (
+    posts.find((p) => p.slug === slug) ??
+    (await publishedSitePost(slug).catch(() => undefined)) ??
+    (await remotePost(slug)) ??
+    undefined
+  );
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

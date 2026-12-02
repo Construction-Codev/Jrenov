@@ -6,6 +6,7 @@ import { checkEmailDomain } from "./mx";
 import { anonymize, verifyFormToken } from "./form-token";
 import { FORM_RATE_LIMIT, checkRateLimit, getClientIp, rateLimitKey } from "./rate-limit";
 import { verifyTurnstile } from "./turnstile";
+import { forwardLead } from "@/lib/codev-os";
 import { GENERIC_ERROR, userMessageFor, type ValidationResult } from "./validation";
 
 /**
@@ -139,6 +140,9 @@ export async function handleFormSubmission<T extends { email: string }>(
     log(form, "error", "send_failed", ipId, `(${code})`);
     return genericError(500);
   }
+
+  // Copie au suivi des demandes de CODE-V OS (après la réponse, production uniquement, sans effet en cas d'échec)
+  forwardLead(form, result.data as unknown as Parameters<typeof forwardLead>[1], request);
 
   // « fast=1 » : envoi rapide (autocomplétion…), simple signal de diagnostic
   log(form, "sent", null, ipId, `${email ? `email=${maskEmail(email)}` : "email=none"}${token.fast ? " fast=1" : ""}`);

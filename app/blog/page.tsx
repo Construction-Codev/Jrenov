@@ -4,6 +4,7 @@ import Link from "next/link";
 import { posts, frenchDateToIso } from "@/lib/content";
 import { publishedSitePosts } from "@/lib/site-posts";
 import { Calendar, Clock, ArrowRight } from "lucide-react";
+import { remotePosts, type RemotePost } from "@/lib/codev-os";
 
 export const metadata: Metadata = {
   ...pageMetadata({
@@ -14,15 +15,20 @@ export const metadata: Metadata = {
   }),
 };
 
-type ListedPost = (typeof posts)[number] | Awaited<ReturnType<typeof publishedSitePosts>>[number];
+type ListedPost = (typeof posts)[number] | Awaited<ReturnType<typeof publishedSitePosts>>[number] | RemotePost;
 
 const editorialDate = (post: ListedPost) =>
   "editorialDate" in post && typeof post.editorialDate === "string" ? post.editorialDate : post.date;
 
+// Les articles de l'Agent Blog (CODE-V OS) sont relus toutes les 15 minutes.
+export const revalidate = 900;
+
 export default async function BlogPage() {
-  // Articles écrits dans l'espace admin : ajoutés à ceux déjà en ligne, triés ensemble par date.
+  // Articles écrits dans l'espace admin et articles de l'Agent Blog : ajoutés à ceux déjà en ligne, triés ensemble par date.
   const adminPosts = await publishedSitePosts().catch(() => []);
-  const sortedPosts = [...posts, ...adminPosts].sort((a, b) =>
+  const knownSlugs = new Set([...posts, ...adminPosts].map((post) => post.slug));
+  const agentPosts = (await remotePosts()).filter((post) => !knownSlugs.has(post.slug));
+  const sortedPosts = [...posts, ...adminPosts, ...agentPosts].sort((a, b) =>
     (frenchDateToIso(editorialDate(b)) ?? "").localeCompare(frenchDateToIso(editorialDate(a)) ?? "")
   );
   return (
@@ -59,8 +65,8 @@ export default async function BlogPage() {
                   )}
                   <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{post.readTime}</span>
                 </div>
-                {"editorialDate" in post && typeof post.editorialDate === "string" && (
-                  <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">Conseil pratique · {post.topicMonth}</p>
+                {"editorialDate" in post && typeof post.editorialDate === "string" && "topicMonth" in post && (
+                  <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">Conseil pratique · {String(post.topicMonth)}</p>
                 )}
                 {"city" in post && post.city && (
                   <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">Chantier · {post.city}</p>
