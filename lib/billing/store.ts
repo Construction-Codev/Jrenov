@@ -60,7 +60,7 @@ export function settingsErrors(s: BillingSettings): string[] {
 
 export async function getSettings(db: SupabaseClient): Promise<BillingSettings> {
   const { data, error } = await db.from("billing_settings").select("*").eq("id", 1).maybeSingle();
-  if (error) throw new BillingError(missingTable(error.message));
+  if (error) throw new BillingError(missingTable(`${error.code ?? ""} ${error.message} ${error.details ?? ""}`));
   return settingsFromRow(data as Row | null);
 }
 
@@ -81,10 +81,17 @@ export async function saveEmailTemplates(db: SupabaseClient, templates: Record<s
   if (error) throw new BillingError("Enregistrement des modèles impossible.");
 }
 
+/**
+ * Message affiché dans l'espace admin (réservé à Jason) : on garde la cause
+ * technique renvoyée par Supabase pour pouvoir corriger sans deviner.
+ */
 function missingTable(message: string): string {
-  return /relation .* does not exist|Could not find the table/i.test(message)
-    ? "La base de facturation n'est pas encore installée (migration à appliquer dans Supabase)."
-    : "Lecture de la facturation impossible.";
+  console.error("[facturation] Supabase :", message);
+  if (/relation .* does not exist|Could not find the table/i.test(message)) {
+    return "La base de facturation n'est pas encore installée (migration à appliquer dans Supabase).";
+  }
+  const detail = message.replace(/\s+/g, " ").trim().slice(0, 300);
+  return detail ? `Lecture de la facturation impossible (Supabase : ${detail}).` : "Lecture de la facturation impossible.";
 }
 
 export function documentFromRow(r: Row): BillingDocument {
@@ -129,14 +136,14 @@ export async function listDocuments(db: SupabaseClient, kinds: DocumentKind[], o
   const search = opts.search?.trim().replace(/[%,()*]/g, " ").slice(0, 80);
   if (search) query = query.or(`number.ilike.%${search}%,client->>name.ilike.%${search}%`);
   const { data, error } = await query;
-  if (error) throw new BillingError(missingTable(error.message));
+  if (error) throw new BillingError(missingTable(`${error.code ?? ""} ${error.message} ${error.details ?? ""}`));
   return (data ?? []).map((r) => documentFromRow(r as Row));
 }
 
 export async function getDocument(db: SupabaseClient, id: string): Promise<BillingDocument | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const { data, error } = await db.from("billing_documents").select("*").eq("id", id).maybeSingle();
-  if (error) throw new BillingError(missingTable(error.message));
+  if (error) throw new BillingError(missingTable(`${error.code ?? ""} ${error.message} ${error.details ?? ""}`));
   return data ? documentFromRow(data as Row) : null;
 }
 
@@ -186,7 +193,7 @@ export async function createDraft(db: SupabaseClient, kind: DocumentKind, input:
   const { data, error } = await db.from("billing_documents").insert({
     kind, ...draftRow(input, settings), source_document_id: extra.sourceDocumentId ?? null, deposit_percent: extra.depositPercent ?? null,
   }).select("id").single();
-  if (error || !data) throw new BillingError(missingTable(error?.message ?? ""));
+  if (error || !data) throw new BillingError(missingTable(error ? `${error.code ?? ""} ${error.message} ${error.details ?? ""} ${error.hint ?? ""}` : "aucune ligne renvoyée"));
   await logEvent(db, str(data.id), "created", { kind });
   return str(data.id);
 }
@@ -366,7 +373,7 @@ export async function listCustomers(db: SupabaseClient, search = ""): Promise<Cu
   const s = search.trim().replace(/[%,()*]/g, " ").slice(0, 80);
   if (s) query = query.or(`name.ilike.%${s}%,email.ilike.%${s}%,city_zip.ilike.%${s}%,phone.ilike.%${s}%`);
   const { data, error } = await query;
-  if (error) throw new BillingError(missingTable(error.message));
+  if (error) throw new BillingError(missingTable(`${error.code ?? ""} ${error.message} ${error.details ?? ""}`));
   return (data ?? []).map((r) => customerFromRow(r as Row));
 }
 
@@ -384,7 +391,7 @@ export async function saveCustomer(db: SupabaseClient, id: string | null, c: Cli
     return id;
   }
   const { data, error } = await db.from("billing_customers").insert(customerRow(c)).select("id").single();
-  if (error || !data) throw new BillingError(missingTable(error?.message ?? ""));
+  if (error || !data) throw new BillingError(missingTable(error ? `${error.code ?? ""} ${error.message} ${error.details ?? ""} ${error.hint ?? ""}` : "aucune ligne renvoyée"));
   return str(data.id);
 }
 
