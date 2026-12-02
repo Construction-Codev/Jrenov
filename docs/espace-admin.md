@@ -116,3 +116,10 @@ Lien individuel `https://www.jrenov.com/signature-devis/<jeton>` envoyé avec le
 ## Modèles d'e-mails des devis et factures
 
 Textes de base repris de Logifa : envoi d'un devis, relance de devis, envoi d'acompte, envoi de facture, relance d'impayé, remerciement après paiement, envoi d'avoir. Personnalisables dans « Modèles d'e-mails » (champs `{client}`, `{numero}`, `{montant}`, `{reste}`, `{echeance}`…). Le modèle adapté à la situation est présélectionné à l'envoi. Mise en forme dans le gabarit Jrenov avec récapitulatif, PDF joint et bouton de signature pour les devis.
+
+## Articles du blog et médias
+
+- **Articles du blog** (`/admin/articles`) : Jason écrit un article (titre, adresse, résumé, ville du chantier, texte au format des articles existants : « ### » intertitre, « - » liste, **gras**, [lien](/devis)), choisit une photo de couverture et une galerie, puis « Publier dans le blog ». L'article rejoint la page /blog existante, triée par date avec les articles déjà en ligne, avec sa page /blog/adresse et son entrée dans le sitemap. « Retirer du site » le repasse en brouillon.
+- Un article déjà en ligne dans `data/post.json` garde toujours son adresse : l'espace admin refuse une adresse déjà prise.
+- **Médias** (`/admin/medias`) : photos JPEG, PNG, WebP ou AVIF de 4 Mo maximum (format vérifié sur le contenu), stockage public `site-media`, description modifiable. Une photo utilisée par un article ne peut pas être supprimée.
+- Tables `site_posts` et `site_media` (migration `20261204000000_site_posts.sql`, accès par la clé secrète uniquement). Le site relit les articles à chaque publication et au plus tard toutes les heures.

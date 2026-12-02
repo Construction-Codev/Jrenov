@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { onMailSignal } from "@/lib/admin/live-client";
 import {
-  ExternalLink, FileText, Gauge, Inbox, LogOut, MailCheck, Menu, Receipt, Send, Settings, Users, X,
+  ExternalLink, FileText, Gauge, Images, Inbox, LogOut, MailCheck, Menu, Newspaper, Receipt, Send, Settings, Users, X,
 } from "lucide-react";
 import { logout } from "@/app/admin/actions";
 
@@ -22,6 +22,9 @@ const NAV: (Item | Group)[] = [
   { href: "/admin/clients", label: "Clients", icon: Users },
   { href: "/admin/devis", label: "Devis", icon: FileText },
   { href: "/admin/factures", label: "Factures", icon: Receipt },
+  { group: "Site" },
+  { href: "/admin/articles", label: "Articles du blog", icon: Newspaper },
+  { href: "/admin/medias", label: "Médias", icon: Images },
   { group: "Réglages" },
   { href: "/admin/emails", label: "Modèles d'e-mails", icon: MailCheck },
   { href: "/admin/parametres", label: "Paramètres", icon: Settings },
