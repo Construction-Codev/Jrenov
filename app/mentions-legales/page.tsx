@@ -112,7 +112,12 @@ export default function MentionsLegalesPage() {
             Google Ads pour mesurer les demandes issues des publicités et, si activé, Google Analytics 4 pour
             mesurer la fréquentation, la navigation et les interactions utiles (clics sur le téléphone, formulaires).
             Ces outils peuvent déposer des cookies et transmettre des informations de navigation à Google.
-            Aucun de ces deux traceurs n&apos;est chargé avant votre choix positif pour la finalité concernée.
+            Aucun cookie Google n&apos;est déposé ni lu sans votre accord. La balise Google Ads est toutefois
+            chargée dès votre arrivée en mode de consentement avancé : tant que vous n&apos;avez pas accepté
+            la publicité, elle n&apos;envoie à Google que des signaux techniques sans cookie ni identifiant
+            publicitaire (par exemple qu&apos;une demande ou un appel a eu lieu), que Google utilise de façon
+            agrégée pour estimer l&apos;efficacité des annonces. Google Analytics 4 n&apos;est chargé
+            qu&apos;après votre accord à la mesure d&apos;audience.
             Les données personnelles saisies dans les formulaires ne sont jamais envoyées à Google Analytics 4.
             Si vous acceptez les cookies publicitaires, Google Ads peut recevoir les coordonnées utiles
             au suivi avancé des conversions, traitées par hachage, conformément à la fonctionnalité activée.

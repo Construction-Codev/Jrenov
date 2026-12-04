@@ -53,7 +53,7 @@ export default function ConsentBanner() {
           <div className="max-w-3xl space-y-1">
             <p className="text-sm font-bold text-white sm:text-base">Choisissez les cookies autorisés</p>
             <p className="text-xs leading-relaxed text-slate-200 sm:text-sm">
-              Nous utilisons les cookies Google uniquement avec votre accord.
+              Nous déposons des cookies Google uniquement avec votre accord.
               {ga4Active
                 ? "Vous pouvez autoriser la mesure d’audience sans autoriser la publicité, ou l’inverse."
                 : "Vous pouvez refuser ou accepter la mesure des conversions publicitaires."}{" "}

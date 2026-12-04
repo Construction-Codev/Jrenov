@@ -3,15 +3,17 @@ import { getAdsConsent } from "@/lib/consent";
 /**
  * Google Ads : identifiants et conversions.
  *
- * La balise gtag.js est chargée par components/GoogleTag.tsx, uniquement après
- * consentement. Deux conversions distinctes :
+ * La balise gtag.js est chargée par components/GoogleTag.tsx en mode de consentement
+ * avancé : tant que le visiteur n'a pas accepté les cookies publicitaires, Google ne
+ * dépose ni ne lit aucun cookie et ne reçoit que des signaux sans cookie (conversions
+ * modélisées). Deux conversions distinctes :
  * - « Website lead » : trackLeadConversion(), appelée après une réponse serveur
  *   confirmant l'envoi réel de la demande ;
  * - clic téléphone : trackPhoneConversion(), appelée par la délégation de clics
  *   de components/AnalyticsEvents.tsx sur un vrai clic d'un lien « tel: ».
  *
  * Suivi avancé des conversions : pour « Website lead » uniquement, et seulement si le
- * visiteur a accepté les cookies publicitaires, l'e-mail et le téléphone saisis sont
+ * visiteur a accepté les cookies publicitaires (jamais en mode sans cookie), l'e-mail et le téléphone saisis sont
  * passés à gtag (`user_data`), qui les hache (SHA-256) dans le navigateur avant envoi.
  * Rien d'autre du formulaire n'est transmis ; le clic téléphone n'envoie aucune donnée.
  */
@@ -80,20 +82,21 @@ const trackedSubmissions = new Set<string>();
  * transaction_id pour que Google dédoublonne de son côté.
  *
  * `userData` (e-mail, téléphone du formulaire) alimente le suivi avancé des conversions :
- * il n'est transmis qu'après le contrôle du consentement, juste avant la conversion.
+ * il n'est transmis que si les cookies publicitaires sont acceptés, juste avant la conversion.
+ * Sans cet accord, la conversion part quand même, sans cookie ni donnée personnelle
+ * (mode de consentement avancé : Google la modélise).
  *
- * Ne lève jamais : absence de gtag, refus de consentement ou bloqueur sont ignorés.
+ * Ne lève jamais : absence de gtag ou bloqueur sont ignorés.
  */
 export function trackLeadConversion(submissionId: unknown, userData?: LeadUserData): boolean {
   try {
     if (typeof submissionId !== "string" || submissionId === "") return false;
     if (typeof window === "undefined") return false;
     if (trackedSubmissions.has(submissionId)) return false;
-    if (getAdsConsent() !== "granted") return false;
     if (typeof window.gtag !== "function") return false;
 
     trackedSubmissions.add(submissionId);
-    const enhanced = buildUserData(userData);
+    const enhanced = getAdsConsent() === "granted" ? buildUserData(userData) : null;
     if (enhanced) window.gtag("set", "user_data", enhanced);
     window.gtag("event", "conversion", {
       send_to: LEAD_CONVERSION_SEND_TO,
@@ -112,13 +115,14 @@ let lastPhoneConversionAt: number | null = null;
  * utilisateur sur un lien « tel: » (jamais au chargement d'une page).
  * Aucun paramètre : le numéro composé n'est jamais transmis.
  *
+ * Sans accord aux cookies publicitaires, gtag l'envoie sans cookie (mode avancé).
+ *
  * Ne bloque pas la navigation (pas de preventDefault, envoi en beacon) et ne lève
- * jamais : absence de gtag, consentement refusé/inconnu ou bloqueur sont ignorés.
+ * jamais : absence de gtag ou bloqueur sont ignorés.
  */
 export function trackPhoneConversion(): boolean {
   try {
     if (typeof window === "undefined") return false;
-    if (getAdsConsent() !== "granted") return false;
     if (typeof window.gtag !== "function") return false;
 
     const now = Date.now();

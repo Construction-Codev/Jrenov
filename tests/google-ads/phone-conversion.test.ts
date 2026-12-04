@@ -63,13 +63,15 @@ describe("trackPhoneConversion", () => {
     expect(JSON.stringify(gtag.mock.calls)).not.toMatch(/0465848885|tel:/);
   });
 
-  it("consentement inconnu ou refusé : rien", () => {
+  it("consentement inconnu ou refusé : conversion sans cookie quand même (mode avancé)", () => {
     const gtag = vi.fn();
     fakeWindow({ gtag });
-    expect(trackPhoneConversion()).toBe(false);
+    expect(trackPhoneConversion()).toBe(true);
+    vi.advanceTimersByTime(PHONE_CONVERSION_COOLDOWN_MS);
     fakeWindow({ consent: "denied", gtag });
-    expect(trackPhoneConversion()).toBe(false);
-    expect(gtag).not.toHaveBeenCalled();
+    expect(trackPhoneConversion()).toBe(true);
+    expect(phoneCalls(gtag)).toHaveLength(2);
+    expect(JSON.stringify(gtag.mock.calls)).not.toMatch(/0465848885|tel:/);
   });
 
   it("double clic rapproché : une seule conversion, puis de nouveau comptée après le délai", () => {
@@ -88,7 +90,7 @@ describe("trackPhoneConversion", () => {
     fakeWindow({ consent: "granted", gtag: () => { throw new Error("blocked"); } });
     expect(trackPhoneConversion()).toBe(false);
     vi.stubGlobal("window", { get localStorage() { throw new Error("denied"); }, gtag: vi.fn() });
-    expect(trackPhoneConversion()).toBe(false);
+    expect(() => trackPhoneConversion()).not.toThrow();
   });
 
   it("côté serveur (pas de window) : rien", () => {
@@ -112,15 +114,18 @@ describe("trackContactLinkClick (délégation de AnalyticsEvents)", () => {
     expect(phoneCalls(gtag)).toHaveLength(1);
   });
 
-  it("clic téléphone sans consentement ou après refus : Vercel toujours envoyé, aucun événement Google Ads", () => {
+  it("clic téléphone sans consentement ou après refus : Vercel envoyé + conversion sans cookie", () => {
+    vi.useFakeTimers();
     const gtag = vi.fn();
     fakeWindow({ gtag });
     trackContactLinkClick(fakeLink("tel:0465848885", "footer"), true);
+    vi.advanceTimersByTime(PHONE_CONVERSION_COOLDOWN_MS);
     fakeWindow({ consent: "denied", gtag });
     trackContactLinkClick(fakeLink("tel:0465848885"), true);
+    vi.useRealTimers();
     expect(track).toHaveBeenNthCalledWith(1, "phone_click", { placement: "footer" });
     expect(track).toHaveBeenNthCalledWith(2, "phone_click", { placement: "content" });
-    expect(gtag).not.toHaveBeenCalled();
+    expect(phoneCalls(gtag)).toHaveLength(2);
   });
 
   it("clic sur la barre d'appel mobile : placement mobile_bar + conversion téléphone", () => {
