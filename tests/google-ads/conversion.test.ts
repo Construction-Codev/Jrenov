@@ -62,13 +62,18 @@ describe("trackLeadConversion", () => {
     expect(gtag).not.toHaveBeenCalled();
   });
 
-  it("consentement refusé ou absent : rien", () => {
+  it("consentement refusé ou absent : conversion sans cookie quand même (mode avancé)", () => {
     const gtag = vi.fn();
     fakeWindow({ consent: "denied", gtag });
-    expect(trackLeadConversion(newId())).toBe(false);
+    const refused = newId();
+    expect(trackLeadConversion(refused)).toBe(true);
     fakeWindow({ gtag });
-    expect(trackLeadConversion(newId())).toBe(false);
-    expect(gtag).not.toHaveBeenCalled();
+    const unknown = newId();
+    expect(trackLeadConversion(unknown)).toBe(true);
+    expect(gtag.mock.calls).toEqual([
+      ["event", "conversion", { send_to: LEAD_CONVERSION_SEND_TO, transaction_id: refused }],
+      ["event", "conversion", { send_to: LEAD_CONVERSION_SEND_TO, transaction_id: unknown }],
+    ]);
   });
 
   it("balise absente (bloqueur) : ne lève pas", () => {
@@ -80,8 +85,10 @@ describe("trackLeadConversion", () => {
   it("gtag qui plante ou localStorage bloqué : ne lève pas", () => {
     fakeWindow({ consent: "granted", gtag: () => { throw new Error("blocked"); } });
     expect(trackLeadConversion(newId())).toBe(false);
-    vi.stubGlobal("window", { get localStorage() { throw new Error("denied"); }, gtag: vi.fn() });
-    expect(trackLeadConversion(newId())).toBe(false);
+    const gtag = vi.fn();
+    vi.stubGlobal("window", { get localStorage() { throw new Error("denied"); }, gtag });
+    expect(() => trackLeadConversion(newId(), { email: "client@example.fr" })).not.toThrow();
+    expect(JSON.stringify(gtag.mock.calls)).not.toContain("client@example.fr");
   });
 
   it("côté serveur (pas de window) : rien", () => {
@@ -123,13 +130,14 @@ describe("suivi avancé des conversions (user_data)", () => {
     ]);
   });
 
-  it("consentement refusé ou absent : aucune donnée personnelle n'est passée à gtag", () => {
+  it("consentement refusé ou absent : conversion sans aucune donnée personnelle", () => {
     const gtag = vi.fn();
     fakeWindow({ consent: "denied", gtag });
-    expect(trackLeadConversion(newId(), { email: "client@example.fr", phone: "0612345678" })).toBe(false);
+    expect(trackLeadConversion(newId(), { email: "client@example.fr", phone: "0612345678" })).toBe(true);
     fakeWindow({ gtag });
-    expect(trackLeadConversion(newId(), { email: "client@example.fr", phone: "0612345678" })).toBe(false);
-    expect(gtag).not.toHaveBeenCalled();
+    expect(trackLeadConversion(newId(), { email: "client@example.fr", phone: "0612345678" })).toBe(true);
+    expect(gtag.mock.calls.every(([command]) => command === "event")).toBe(true);
+    expect(JSON.stringify(gtag.mock.calls)).not.toMatch(/client@example|33612345678|0612345678/);
   });
 });
 

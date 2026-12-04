@@ -75,13 +75,17 @@ describe("Google Analytics 4 et consentement granulaire", () => {
     expect(gtag).not.toHaveBeenCalled();
   });
 
-  it("charge un seul script partagé et suit les pages vues client uniquement sous consentement", () => {
+  it("charge un seul script partagé (mode avancé Ads) et suit les pages vues GA4 uniquement sous consentement", () => {
     const tag = source("components/GoogleTag.tsx");
     const banner = source("components/ConsentBanner.tsx");
     const events = source("lib/analytics.ts");
     expect(tag).toContain('id="google-shared-gtag"');
-    expect(tag).toContain("if (!shouldLoad) return null");
-    expect(tag).toContain("analytics_storage: allowAnalytics");
+    expect(tag).not.toContain("if (!shouldLoad) return null");
+    expect(tag).toContain('ad_storage: "denied"');
+    expect(tag).toContain('"ads_data_redaction", true');
+    expect(tag).toContain('"url_passthrough", true');
+    expect(tag).toContain("analytics_storage: analyticsNow");
+    expect(tag).toContain("allowAnalytics && GA4_MEASUREMENT_ID && !configured.current.analytics");
     expect(tag).toContain("send_page_view: false");
     expect(tag).toContain('"page_view"');
     expect(tag).toContain("allowedParams");

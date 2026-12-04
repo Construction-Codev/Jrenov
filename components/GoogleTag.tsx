@@ -13,7 +13,15 @@ import { queueGoogleTagCommand } from "@/lib/google-tag-queue";
 
 /**
  * Google Ads et GA4 partagent UNE SEULE bibliothèque gtag.js.
- * Pas de connexion Google avant consentement à au moins l'une des deux finalités.
+ *
+ * Mode de consentement avancé pour Google Ads : la balise est chargée dès l'arrivée,
+ * avec tous les consentements à « refusé ». Tant que le visiteur n'a pas accepté la
+ * publicité, Google ne dépose ni ne lit aucun cookie (ad_storage refusé), masque les
+ * données publicitaires (ads_data_redaction) et ne reçoit que des signaux sans cookie,
+ * qui lui servent à modéliser les conversions. Le gclid est conservé dans les liens
+ * internes (url_passthrough) plutôt que dans un cookie.
+ *
+ * GA4 reste en mode de base : configuré uniquement après accord à la mesure d'audience.
  * Chaque finalité reste indépendante (publicitaire vs. mesure d'audience).
  */
 export default function GoogleTag() {
@@ -23,14 +31,11 @@ export default function GoogleTag() {
 
   const allowAds = ads === "granted";
   const allowAnalytics = analytics === "granted" && GA4_MEASUREMENT_ID !== null;
-  const shouldLoad = allowAds || allowAnalytics;
   const initialized = useRef(false);
-  const configured = useRef({ ads: false, analytics: false });
+  const configured = useRef({ analytics: false });
   const lastPage = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!shouldLoad) return;
-
     window.dataLayer ??= [];
     window.gtag ??= queueGoogleTagCommand;
 
@@ -42,20 +47,26 @@ export default function GoogleTag() {
         ad_user_data: "denied",
         ad_personalization: "denied",
       });
+      window.gtag("set", "ads_data_redaction", true);
+      window.gtag("set", "url_passthrough", true);
       window.gtag("js", new Date());
-      initialized.current = true;
     }
 
+    // Valeurs lues dans le navigateur : à l'hydratation, l'état React vaut encore « inconnu ».
+    const adsNow = getAdsConsent() === "granted";
+    const analyticsNow = getAnalyticsConsent() === "granted" && GA4_MEASUREMENT_ID !== null;
     window.gtag("consent", "update", {
-      analytics_storage: allowAnalytics ? "granted" : "denied",
-      ad_storage: allowAds ? "granted" : "denied",
-      ad_user_data: allowAds ? "granted" : "denied",
-      ad_personalization: allowAds ? "granted" : "denied",
+      analytics_storage: analyticsNow ? "granted" : "denied",
+      ad_storage: adsNow ? "granted" : "denied",
+      ad_user_data: adsNow ? "granted" : "denied",
+      ad_personalization: adsNow ? "granted" : "denied",
     });
 
-    if (allowAds && !configured.current.ads) {
+    if (!initialized.current) {
+      // Après le choix déjà enregistré : signaux sans cookie tant que la publicité
+      // n'est pas acceptée (mode avancé), suivi complet sinon.
       window.gtag("config", GOOGLE_ADS_ID);
-      configured.current.ads = true;
+      initialized.current = true;
     }
 
     if (allowAnalytics && GA4_MEASUREMENT_ID && !configured.current.analytics) {
@@ -84,14 +95,12 @@ export default function GoogleTag() {
     } else {
       lastPage.current = null;
     }
-  }, [allowAds, allowAnalytics, shouldLoad, pathname]);
+  }, [allowAds, allowAnalytics, pathname]);
 
-  if (!shouldLoad) return null;
-  const initialId = allowAds ? GOOGLE_ADS_ID : GA4_MEASUREMENT_ID;
   return (
     <Script
       id="google-shared-gtag"
-      src={`https://www.googletagmanager.com/gtag/js?id=${initialId}`}
+      src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`}
       strategy="afterInteractive"
     />
   );
