@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { trackEvent } from "@/lib/analytics";
 import { readSubmissionId, trackLeadConversion } from "@/lib/google-ads";
+import { attributionPayload } from "@/lib/attribution";
 import { FormGuardFields, useFormGuard } from "@/components/forms/FormGuard";
 import { LOCAL_AREA_INDEX } from "@/data/local-area-index";
 import { Phone, Mail, MapPin, Clock, ShieldCheck, Send, CheckCircle2 } from "lucide-react";
@@ -32,6 +33,7 @@ export default function ContactPage() {
       sujet: formData.get("sujet"),
       message: formData.get("message"),
       ...(await guard.getGuardPayload(form)),
+      attribution: attributionPayload(),
     };
 
     try {

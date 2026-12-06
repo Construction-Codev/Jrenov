@@ -55,7 +55,8 @@ function validateFields<T>(raw: unknown, rules: Record<keyof T & string, FieldRu
 
   // Payload incohérent : champs inattendus
   for (const key of Object.keys(input)) {
-    if (!(key in rules) && !(GUARD_FIELDS as readonly string[]).includes(key)) {
+    // « attribution » : origine de la visite, lue à part (lib/codev-os.ts) et jamais envoyée par e-mail
+    if (!(key in rules) && !(GUARD_FIELDS as readonly string[]).includes(key) && key !== "attribution") {
       return { ok: false, reason: "unexpected_field", field: key };
     }
   }

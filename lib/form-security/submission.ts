@@ -142,7 +142,7 @@ export async function handleFormSubmission<T extends { email: string }>(
   }
 
   // Copie au suivi des demandes de CODE-V OS (après la réponse, production uniquement, sans effet en cas d'échec)
-  forwardLead(form, result.data as unknown as Parameters<typeof forwardLead>[1], request);
+  forwardLead(form, result.data as unknown as Parameters<typeof forwardLead>[1], request, raw.attribution);
 
   // « fast=1 » : envoi rapide (autocomplétion…), simple signal de diagnostic
   log(form, "sent", null, ipId, `${email ? `email=${maskEmail(email)}` : "email=none"}${token.fast ? " fast=1" : ""}`);

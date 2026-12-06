@@ -1,4 +1,5 @@
 import { after } from "next/server";
+import { sanitizeAttribution } from "@/lib/attribution";
 
 /**
  * Liaison avec CODE-V OS (l'outil de l'agence) :
@@ -36,8 +37,20 @@ const SUBJECT_LABELS: Record<string, string> = {
   autre: "Autre demande",
 };
 
+/**
+ * Origine de la visite jointe à la demande (lib/attribution.ts) : champs connus uniquement, et l'état du
+ * consentement publicitaire. CODE-V OS ne l'envoie à Google Ads que si ce consentement est « granted ».
+ */
+export function leadAttribution(raw: unknown): Record<string, string> | null {
+  const clean = sanitizeAttribution(raw);
+  const consent = raw && typeof raw === "object" ? (raw as { ad_consent?: unknown }).ad_consent : undefined;
+  const ad_consent = consent === "granted" || consent === "denied" ? consent : "unknown";
+  return Object.keys(clean).length || ad_consent !== "unknown" ? { ...(clean as Record<string, string>), ad_consent } : null;
+}
+
 /** Corps envoyé à l'Agent Leads (noms de champs reconnus par CODE-V OS). */
-export function leadPayload(form: LeadForm, data: LeadData, pageUrl: string | null) {
+export function leadPayload(form: LeadForm, data: LeadData, pageUrl: string | null, attribution: unknown = null) {
+  const origin = leadAttribution(attribution);
   const subject =
     form === "devis" ? "Demande de devis" : `Contact : ${SUBJECT_LABELS[data.sujet ?? ""] ?? "demande"}`;
   return {
@@ -48,6 +61,7 @@ export function leadPayload(form: LeadForm, data: LeadData, pageUrl: string | nu
     subject,
     message: data.message,
     ...(pageUrl ? { page_url: pageUrl } : {}),
+    ...(origin ? { attribution: origin } : {}),
   };
 }
 
@@ -61,7 +75,7 @@ function sameSitePage(referer: string | null): string | null {
   }
 }
 
-async function postLead(body: Record<string, string>): Promise<void> {
+async function postLead(body: ReturnType<typeof leadPayload>): Promise<void> {
   try {
     const response = await fetch(CODEV_LEADS_URL, {
       method: "POST",
@@ -79,9 +93,9 @@ async function postLead(body: Record<string, string>): Promise<void> {
  * Transmet une demande déjà envoyée par e-mail. Production uniquement (aucune demande de test
  * depuis les prévisualisations ou les tests), après la réponse au visiteur.
  */
-export function forwardLead(form: LeadForm, data: LeadData, request: Request): void {
+export function forwardLead(form: LeadForm, data: LeadData, request: Request, attribution: unknown = null): void {
   if (process.env.VERCEL_ENV !== "production" || process.env.CODEV_LEADS_DISABLED === "true") return;
-  const body = leadPayload(form, data, sameSitePage(request.headers.get("referer")));
+  const body = leadPayload(form, data, sameSitePage(request.headers.get("referer")), attribution);
   try {
     after(() => postLead(body));
   } catch {
