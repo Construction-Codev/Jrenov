@@ -121,6 +121,12 @@ export default function MentionsLegalesPage() {
             Les données personnelles saisies dans les formulaires ne sont jamais envoyées à Google Analytics 4.
             Si vous acceptez les cookies publicitaires, Google Ads peut recevoir les coordonnées utiles
             au suivi avancé des conversions, traitées par hachage, conformément à la fonctionnalité activée.
+            Avec chaque demande envoyée par formulaire, JRENOV conserve l&apos;origine de votre visite
+            (annonce, recherche, réseau social, site précédent, page d&apos;arrivée, identifiant de clic
+            publicitaire présent dans l&apos;adresse) pour savoir quels canaux amènent ses clients. Cette
+            origine n&apos;est enregistrée dans votre navigateur (90 jours) et le résultat de votre demande
+            n&apos;est signalé à Google Ads (coordonnées hachées) que si vous avez accepté les cookies
+            publicitaires.
             Vous pouvez accepter la mesure d&apos;audience et refuser la publicité, ou inversement.
             Votre choix est stocké dans votre navigateur et modifiable via « Gérer mes cookies »
             en bas du site.

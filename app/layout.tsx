@@ -8,6 +8,7 @@ import Footer from "@/components/Footer";
 import Breadcrumb from "@/components/Breadcrumb";
 import JsonLd from "@/components/JsonLd";
 import AnalyticsEvents from "@/components/AnalyticsEvents";
+import AttributionCapture from "@/components/AttributionCapture";
 import GoogleTag from "@/components/GoogleTag";
 import ConsentBanner from "@/components/ConsentBanner";
 import MobileCallBar from "@/components/MobileCallBar";
@@ -86,6 +87,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <FacebookFeed />
           <Footer />
           <AnalyticsEvents />
+          <AttributionCapture />
           <GoogleTag />
           {/* Bas d'écran : bandeau cookies (si besoin) au-dessus de la barre d'appel mobile, sans chevauchement */}
           <div className="sticky bottom-0 z-40 shadow-[0_-4px_12px_rgba(15,23,42,0.12)]">

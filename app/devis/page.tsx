@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { readSubmissionId, trackLeadConversion } from "@/lib/google-ads";
+import { attributionPayload } from "@/lib/attribution";
 import { FormGuardFields, useFormGuard } from "@/components/forms/FormGuard";
 import { CallbackDialog } from "@/components/CallbackRequest";
 import { CheckCircle2, Phone, ShieldCheck, Building2 } from "lucide-react";
@@ -45,7 +46,7 @@ export default function DevisPage() {
       const response = await fetch("/api/devis", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...formData, ...(await guard.getGuardPayload(form)) }),
+        body: JSON.stringify({ ...formData, ...(await guard.getGuardPayload(form)), attribution: attributionPayload() }),
       });
 
       if (response.ok) {

@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { FormGuardFields, useFormGuard } from "@/components/forms/FormGuard";
 import { trackEvent } from "@/lib/analytics";
 import { readSubmissionId, trackLeadConversion } from "@/lib/google-ads";
+import { attributionPayload } from "@/lib/attribution";
 
 /** Disponibilité de rappel confirmée par l'entreprise : tous les jours et à toute heure. */
 function CallbackHeading() {
@@ -38,6 +39,7 @@ export function CallbackRequestForm() {
           sujet: "rappel",
           message: "Demande de rappel 24 h/24, 7 j/7 depuis le site JRENOV. Merci de recontacter ce prospect dès que possible.",
           ...(await guard.getGuardPayload(form)),
+          attribution: attributionPayload(),
         }),
       });
       const id = response.ok ? await readSubmissionId(response) : null;
