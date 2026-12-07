@@ -95,4 +95,15 @@ describe("Google Analytics 4 et consentement granulaire", () => {
     expect(banner).toContain("Tout accepter");
     expect(events).toContain("trackGA4Event(name, safe)");
   });
+
+  it("garde un bandeau court sur mobile : détail par finalité replié, refus et acceptation visibles", () => {
+    const banner = source("components/ConsentBanner.tsx");
+    // Détail (cases et « Enregistrer ») replié sous « sm » tant que le visiteur n'a pas demandé à choisir.
+    expect(banner).toContain('${details ? "flex" : "hidden"} flex-wrap gap-x-6 gap-y-2 text-sm sm:flex');
+    expect(banner).toContain('${details ? "flex-1" : "hidden"} sm:block');
+    expect(banner).toContain("Choisir");
+    // Refuser et accepter restent côte à côte, au même style, sans dépliage.
+    expect(banner).toMatch(/choose\(false, false\)\} className=\{`\$\{actionClass\} flex-1/);
+    expect(banner).toMatch(/choose\(true, true\)\} className=\{`\$\{actionClass\} flex-1/);
+  });
 });

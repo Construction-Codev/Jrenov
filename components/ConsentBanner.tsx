@@ -24,6 +24,9 @@ export default function ConsentBanner() {
   const analytics = useSyncExternalStore<AdsConsent | "ssr">(subscribeAnalyticsConsent, getAnalyticsConsent, () => "ssr");
   const ga4Active = GA4_MEASUREMENT_ID !== null;
   const [reopened, setReopened] = useState(false);
+  // Sur mobile, le détail par finalité est replié : le bandeau reste court et ne masque
+  // pas les boutons d'appel de la page. Il est toujours affiché à partir de « sm ».
+  const [details, setDetails] = useState(false);
   const [selection, setSelection] = useState<{ ads: boolean; analytics: boolean } | null>(null);
   const allowAds = selection?.ads ?? ads === "granted";
   const allowAnalytics = selection?.analytics ?? analytics === "granted";
@@ -42,31 +45,42 @@ export default function ConsentBanner() {
     if (ga4Active) setAnalyticsConsent(analyticsValue);
     setSelection(null);
     setReopened(false);
+    setDetails(false);
   };
   const actionClass =
     "min-h-11 rounded-lg bg-slate-100 px-4 py-2 text-sm font-bold text-slate-950 transition hover:bg-white focus-visible:ring-2 focus-visible:ring-amber-400";
 
   return (
     <div role="region" aria-label="Préférences de cookies" className="border-t-4 border-amber-500 bg-slate-900 text-slate-100">
-      <div className="mx-auto max-w-7xl space-y-3 px-4 py-3 sm:px-6 sm:py-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="mx-auto max-w-7xl space-y-2 px-4 py-2 sm:space-y-3 sm:px-6 sm:py-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:items-start sm:gap-3">
           <div className="max-w-3xl space-y-1">
-            <p className="text-sm font-bold text-white sm:text-base">Choisissez les cookies autorisés</p>
-            <p className="text-xs leading-relaxed text-slate-200 sm:text-sm">
-              Nous déposons des cookies Google uniquement avec votre accord.
-              {ga4Active
-                ? "Vous pouvez autoriser la mesure d’audience sans autoriser la publicité, ou l’inverse."
-                : "Vous pouvez refuser ou accepter la mesure des conversions publicitaires."}{" "}
+            <p className="hidden text-base font-bold text-white sm:block">Choisissez les cookies autorisés</p>
+            <p className="text-xs leading-snug text-slate-200 sm:text-sm sm:leading-relaxed">
+              Cookies Google uniquement avec votre accord.{" "}
+              <span className="hidden sm:inline">
+                {ga4Active
+                  ? "Vous pouvez autoriser la mesure d’audience sans autoriser la publicité, ou l’inverse."
+                  : "Vous pouvez refuser ou accepter la mesure des conversions publicitaires."}{" "}
+              </span>
               <Link href="/mentions-legales#cookies" className="underline hover:text-amber-400">En savoir plus</Link>
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => choose(false, false)} className={actionClass}>Tout refuser</button>
-            <button type="button" onClick={() => choose(allowAds, allowAnalytics)} className={actionClass}>Enregistrer</button>
-            <button type="button" onClick={() => choose(true, true)} className={actionClass}>Tout accepter</button>
+          <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+            <button type="button" onClick={() => choose(false, false)} className={`${actionClass} flex-1 sm:flex-none`}>Tout refuser</button>
+            <button
+              type="button"
+              onClick={() => setDetails(true)}
+              aria-expanded={details}
+              className={`${details ? "hidden" : ""} min-h-11 rounded-lg px-2 py-2 text-sm font-semibold text-slate-200 underline underline-offset-2 hover:text-white sm:hidden`}
+            >
+              Choisir
+            </button>
+            <button type="button" onClick={() => choose(allowAds, allowAnalytics)} className={`${actionClass} ${details ? "flex-1" : "hidden"} sm:block sm:flex-none`}>Enregistrer</button>
+            <button type="button" onClick={() => choose(true, true)} className={`${actionClass} flex-1 sm:flex-none`}>Tout accepter</button>
           </div>
         </div>
-        <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        <div className={`${details ? "flex" : "hidden"} flex-wrap gap-x-6 gap-y-2 text-sm sm:flex`}>
           <label className="flex cursor-pointer items-center gap-2">
             <input
               aria-label="Autoriser les cookies publicitaires Google Ads"
