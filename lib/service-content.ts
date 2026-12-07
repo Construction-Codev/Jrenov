@@ -192,11 +192,11 @@ export const SERVICE_SILOS: Record<ServiceKey, ServiceSilo> = {
   couverture: {
     realisationsTitle: "Réalisations de couverture",
     featuredRealisations: [
+      "refection-faitage-sec-tuiles-canal-vienne",
+      "faitage-closoir-ventile-rillieux-la-pape",
       "renovation-couverture-tuiles-villeurbanne",
       "renovation-toiture-ardoise-ste-foy",
       "renovation-toiture-tuiles-plat-champagne-au-mont-d-or",
-      "renovation-faitage-a-sec-fontaines-sur-saone",
-      "renovation-toiture-garages-corbas",
       "remplacement-tuiles-cassees-orage-venissieux",
     ],
     local: {
@@ -209,12 +209,12 @@ export const SERVICE_SILOS: Record<ServiceKey, ServiceSilo> = {
   zinguerie: {
     realisationsTitle: "Réalisations de zinguerie",
     featuredRealisations: [
+      "abergement-cheminee-zinc-saint-genis-laval",
+      "habillage-alu-rives-gouttieres-dardilly",
+      "rives-alu-nettoyage-toiture-mions",
       "habillage-bandeaux-rive-alu-meyzieu",
       "reparation-fuite-cheminee-brignais",
       "refection-noue-zinc-francheville",
-      "refection-solins-etancheite-lyon-5",
-      "pose-gouttieres-alu-sur-mesure-dagneux",
-      "reparation-zinguerie-gouttiere-ecully",
     ],
     local: {
       title: "Zinguerie près de chez vous",
@@ -225,7 +225,11 @@ export const SERVICE_SILOS: Record<ServiceKey, ServiceSilo> = {
   },
   isolation: {
     realisationsTitle: "Réalisations d'isolation",
-    featuredRealisations: ["isolation-combles-perdus-laine-roche-chassieu", "isolation-sarking-toiture-caluire"],
+    featuredRealisations: [
+      "ecran-isolant-sous-toiture-bourgoin-jallieu",
+      "isolation-combles-perdus-laine-roche-chassieu",
+      "isolation-sarking-toiture-caluire",
+    ],
     local: {
       title: "Isolation de toiture dans l'Est lyonnais",
       intro:
@@ -235,7 +239,13 @@ export const SERVICE_SILOS: Record<ServiceKey, ServiceSilo> = {
   },
   demoussage: {
     realisationsTitle: "Réalisations de nettoyage et démoussage",
-    featuredRealisations: ["demoussage-toiture-ecologique-genas", "demoussage-traitement-hydrofuge-tassin"],
+    featuredRealisations: [
+      "demoussage-hydrofuge-tuiles-jonage",
+      "traitement-toiture-saint-quentin-fallavier",
+      "nettoyage-toiture-fenetre-de-toit-bron",
+      "demoussage-toiture-ecologique-genas",
+      "demoussage-traitement-hydrofuge-tassin",
+    ],
     local: {
       title: "Démoussage autour de Décines-Charpieu",
       intro:
