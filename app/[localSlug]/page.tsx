@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import JsonLd from "@/components/JsonLd";
 import ContactCta from "@/components/ContactCta";
+import GoogleReviews from "@/components/GoogleReviews";
 import LocalProjectGuidance from "@/components/LocalProjectGuidance";
 import { HUB_GUIDANCE } from "@/data/local-guidance";
 import { RealisationCard, RealisationCompactCard } from "@/components/RealisationCard";
@@ -304,6 +305,8 @@ export default async function LocalAreaPage({ params }: Props) {
 
       <LocalProjectGuidance slug={area.slug} />
       {area.sectionOrder.map((key) => renderSection(key, area))}
+
+      <GoogleReviews eyebrow="Avis clients Google" title="Nos clients recommandent Jrenov" />
 
       <ContactCta
         title={`Un projet de toiture à ${area.city} ?`}

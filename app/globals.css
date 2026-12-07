@@ -13,3 +13,34 @@ body {
   outline: 3px solid #b45309;
   outline-offset: 4px;
 }
+
+/* Avis Google (desktop) : défilement continu, en pause au survol ou au focus. */
+.reviews-marquee-track {
+  animation: reviews-scroll 90s linear infinite;
+}
+.reviews-marquee:hover .reviews-marquee-track,
+.reviews-marquee:focus-within .reviews-marquee-track {
+  animation-play-state: paused;
+}
+@keyframes reviews-scroll {
+  /* La piste contient deux fois les avis (marge à droite de chaque carte) : -50 % boucle sans saut. */
+  to {
+    transform: translateX(-50%);
+  }
+}
+/* Mobile et « animations réduites » : carrousel à faire glisser au doigt. */
+@media (prefers-reduced-motion: reduce), (max-width: 639px) {
+  .reviews-marquee {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1rem;
+    padding-inline: 1rem;
+    scrollbar-width: none;
+  }
+  .reviews-marquee-track {
+    animation: none;
+  }
+  .reviews-marquee-clone {
+    display: none;
+  }
+}
