@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import HeroBanner from "@/components/Banner";
 import { CallbackHomeSection } from "@/components/CallbackRequest";
+import GoogleReviews from "@/components/GoogleReviews";
 import Link from "next/link";
 import { BUSINESS, DEFAULT_DESCRIPTION, DEFAULT_TITLE, pageMetadata, PHONE_HREF } from "@/lib/site";
 import { realisations, frenchDateToIso } from "@/lib/content";
@@ -115,6 +116,9 @@ export default function Home() {
             })}
           </div>
         </section>
+
+        {/* 3 bis. Avis clients Google */}
+        <GoogleReviews tone="slate" />
 
         {/* 4. Présentation de l'entreprise & zone d'intervention */}
         <section className="bg-white border-y border-slate-200 py-20 px-4 sm:px-6 lg:px-8">
