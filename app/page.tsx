@@ -39,6 +39,35 @@ const ENGAGEMENTS: EngagementItem[] = [
 
 const INLINE_LINK = "text-amber-700 hover:text-amber-800 font-semibold underline decoration-amber-300 underline-offset-2";
 
+// Secteurs cités dans « Qui sommes-nous ? » ; chaque commune ayant une page locale devient un lien.
+const SERVICE_SECTORS: { label: string; communes: string[] }[] = [
+  {
+    label: "dans l'Est lyonnais",
+    communes: [
+      "Décines-Charpieu", "Meyzieu", "Vaulx-en-Velin", "Bron", "Genas", "Chassieu", "Saint-Priest", "Jonage",
+      "Pusignan", "Saint-Bonnet-de-Mure", "Saint-Laurent-de-Mure", "Mions", "Corbas",
+    ],
+  },
+  { label: "au nord", communes: ["Caluire-et-Cuire", "Rillieux-la-Pape"] },
+  {
+    label: "dans l'Ouest lyonnais",
+    communes: ["Tassin-la-Demi-Lune", "Écully", "Dardilly", "Limonest", "Francheville", "Sainte-Foy-lès-Lyon"],
+  },
+  { label: "au sud", communes: ["Vénissieux", "Oullins", "Saint-Genis-Laval", "Brignais", "Givors"] },
+  { label: "dans le Nord-Isère", communes: ["Vienne", "Bourgoin-Jallieu", "Saint-Quentin-Fallavier"] },
+  { label: "dans l'Ain", communes: ["Beynost", "Miribel", "Montluel"] },
+];
+
+function CommuneLink({ name }: { name: string }) {
+  const area = LOCAL_AREAS.find((item) => item.city === name);
+  if (!area) return <>{name}</>;
+  return (
+    <Link href={`/${area.slug}`} className="hover:text-amber-700 underline decoration-slate-300 underline-offset-2 transition">
+      {name}
+    </Link>
+  );
+}
+
 // Les 3 chantiers les plus récents (dates issues de data/realisations.json)
 const latestRealisations = [...realisations]
   .sort((a, b) => (frenchDateToIso(b.date) ?? "").localeCompare(frenchDateToIso(a.date) ?? ""))
@@ -168,12 +197,23 @@ export default function Home() {
                 24h/24 et 7j/7 pour mettre votre toiture hors d&apos;eau.
               </p>
               <p>
-                Nous nous déplaçons à <strong>Lyon et Villeurbanne</strong>, dans l&apos;Est lyonnais (Décines-Charpieu,
-                Meyzieu, Vaulx-en-Velin, Bron, Genas, Chassieu, Saint-Priest, Jonage, Pusignan, Saint-Bonnet-de-Mure,
-                Saint-Laurent-de-Mure, Mions, Corbas), au nord (Caluire-et-Cuire, Rillieux-la-Pape), dans l&apos;Ouest
-                lyonnais (Tassin-la-Demi-Lune, Écully, Dardilly, Limonest, Francheville, Sainte-Foy-lès-Lyon), au sud
-                (Vénissieux, Oullins, Saint-Genis-Laval, Brignais, Givors), dans le Nord-Isère (Vienne, Bourgoin-Jallieu,
-                Saint-Quentin-Fallavier) et dans l&apos;Ain (Beynost, Miribel, Montluel).
+                Nous nous déplaçons à <strong>
+                  <CommuneLink name="Lyon" /> et <CommuneLink name="Villeurbanne" />
+                </strong>
+                ,{" "}
+                {SERVICE_SECTORS.map((sector, i) => (
+                  <span key={sector.label}>
+                    {i === SERVICE_SECTORS.length - 1 ? "et " : ""}
+                    {sector.label} (
+                    {sector.communes.map((name, j) => (
+                      <span key={name}>
+                        {j > 0 ? ", " : ""}
+                        <CommuneLink name={name} />
+                      </span>
+                    ))}
+                    ){i === SERVICE_SECTORS.length - 1 ? "." : i === SERVICE_SECTORS.length - 2 ? " " : ", "}
+                  </span>
+                ))}
               </p>
               <p className="font-semibold text-slate-900">
                 Devis gratuit et sans engagement sous 24h : décrivez votre projet en ligne ou appelez-nous directement.
