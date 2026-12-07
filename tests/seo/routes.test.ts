@@ -28,8 +28,7 @@ describe("Architecture SEO locale", () => {
     const urls = (await sitemap()).map((item) => item.url);
     expect(new Set(urls).size).toBe(urls.length);
     for (const service of SERVICES) expect(urls).toContain(`${SITE_URL}${service.href}`);
-    for (const city of ["bron", "rillieux-la-pape"]) expect(urls).toContain(`${SITE_URL}/couvreur-${city}`);
-    expect(urls).not.toContain(`${SITE_URL}/couvreur-vaulx-en-velin`);
+    for (const city of ["bron", "rillieux-la-pape", "vaulx-en-velin", "pusignan", "givors", "limonest", "miribel", "beynost", "montluel", "saint-bonnet-de-mure", "saint-laurent-de-mure"]) expect(urls).toContain(`${SITE_URL}/couvreur-${city}`);
   });
 
   it("produit des métadonnées locales uniques avec leur canonical", async () => {

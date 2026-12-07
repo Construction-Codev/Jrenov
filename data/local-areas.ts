@@ -2,7 +2,8 @@ import type { ServiceKey } from "@/lib/services";
 import { BUSINESS } from "@/lib/site";
 
 /**
- * Pages locales publiées (première vague du Lot 3, deuxième et troisième vagues d'octobre 2026).
+ * Pages locales publiées (première vague du Lot 3, deuxième et troisième vagues d'octobre 2026,
+ * quatrième vague de décembre 2026 : communes ciblées par les annonces Google Ads).
  *
  * Règles éditoriales :
  * - contenu rédigé commune par commune (aucun gabarit à remplacement de nom de ville) ;
@@ -165,7 +166,7 @@ export const LOCAL_AREAS: LocalArea[] = [
         { name: "Chassieu", slug: "couvreur-chassieu" },
         { name: "Genas", slug: "couvreur-genas" },
         { name: "Villeurbanne", slug: "couvreur-villeurbanne" },
-        { name: "Vaulx-en-Velin" },
+        { name: "Vaulx-en-Velin", slug: "couvreur-vaulx-en-velin" },
         { name: "Bron", slug: "couvreur-bron" },
       ],
     },
@@ -279,7 +280,7 @@ export const LOCAL_AREAS: LocalArea[] = [
         { name: "Genas", slug: "couvreur-genas" },
         { name: "Chassieu", slug: "couvreur-chassieu" },
         { name: "Jonage", slug: "couvreur-jonage" },
-        { name: "Pusignan" },
+        { name: "Pusignan", slug: "couvreur-pusignan" },
       ],
     },
     faq: [
@@ -398,7 +399,7 @@ export const LOCAL_AREAS: LocalArea[] = [
       intro: "Nous intervenons également à proximité :",
       cities: [
         { name: "Lyon", slug: "couvreur-lyon" },
-        { name: "Vaulx-en-Velin" },
+        { name: "Vaulx-en-Velin", slug: "couvreur-vaulx-en-velin" },
         { name: "Caluire-et-Cuire", slug: "couvreur-caluire-et-cuire" },
         { name: "Bron", slug: "couvreur-bron" },
         { name: "Décines-Charpieu", slug: "couvreur-decines-charpieu" },
@@ -641,8 +642,8 @@ export const LOCAL_AREAS: LocalArea[] = [
         { name: "Meyzieu", slug: "couvreur-meyzieu" },
         { name: "Décines-Charpieu", slug: "couvreur-decines-charpieu" },
         { name: "Saint-Priest", slug: "couvreur-saint-priest" },
-        { name: "Pusignan" },
-        { name: "Saint-Bonnet-de-Mure" },
+        { name: "Pusignan", slug: "couvreur-pusignan" },
+        { name: "Saint-Bonnet-de-Mure", slug: "couvreur-saint-bonnet-de-mure" },
       ],
     },
     faq: [
@@ -1250,7 +1251,7 @@ export const LOCAL_AREAS: LocalArea[] = [
         { name: "Meyzieu", slug: "couvreur-meyzieu" },
         { name: "Décines-Charpieu", slug: "couvreur-decines-charpieu" },
         { name: "Genas", slug: "couvreur-genas" },
-        { name: "Pusignan" },
+        { name: "Pusignan", slug: "couvreur-pusignan" },
         { name: "Jons" },
       ],
     },
@@ -1368,7 +1369,7 @@ export const LOCAL_AREAS: LocalArea[] = [
       cities: [
         { name: "Écully", slug: "couvreur-ecully" },
         { name: "Champagne-au-Mont-d'Or" },
-        { name: "Limonest" },
+        { name: "Limonest", slug: "couvreur-limonest" },
         { name: "Tassin-la-Demi-Lune", slug: "couvreur-tassin-la-demi-lune" },
         { name: "Lyon", slug: "couvreur-lyon" },
         { name: "Caluire-et-Cuire", slug: "couvreur-caluire-et-cuire" },
@@ -1847,7 +1848,7 @@ export const LOCAL_AREAS: LocalArea[] = [
         { name: "Sathonay-Camp" },
         { name: "Fontaines-sur-Saône" },
         { name: "Neyron" },
-        { name: "Miribel" },
+        { name: "Miribel", slug: "couvreur-miribel" },
         { name: "Villeurbanne", slug: "couvreur-villeurbanne" },
       ],
     },
@@ -2203,7 +2204,7 @@ export const LOCAL_AREAS: LocalArea[] = [
         { name: "Vénissieux", slug: "couvreur-venissieux" },
         { name: "Saint-Priest", slug: "couvreur-saint-priest" },
         { name: "Décines-Charpieu", slug: "couvreur-decines-charpieu" },
-        { name: "Vaulx-en-Velin" },
+        { name: "Vaulx-en-Velin", slug: "couvreur-vaulx-en-velin" },
       ],
     },
     faq: [
@@ -2550,7 +2551,7 @@ export const LOCAL_AREAS: LocalArea[] = [
         { name: "Villefontaine" },
         { name: "L'Isle-d'Abeau" },
         { name: "Satolas-et-Bonce" },
-        { name: "Saint-Laurent-de-Mure" },
+        { name: "Saint-Laurent-de-Mure", slug: "couvreur-saint-laurent-de-mure" },
       ],
     },
     faq: [
@@ -2782,7 +2783,7 @@ export const LOCAL_AREAS: LocalArea[] = [
         { name: "Dardilly", slug: "couvreur-dardilly" },
         { name: "Champagne-au-Mont-d'Or" },
         { name: "Lyon", slug: "couvreur-lyon" },
-        { name: "Limonest" },
+        { name: "Limonest", slug: "couvreur-limonest" },
       ],
     },
     faq: [
@@ -3038,6 +3039,1069 @@ export const LOCAL_AREAS: LocalArea[] = [
     sectionOrder: ["intro", "context", "realisations", "issues", "services", "faq", "process", "nearby"],
   },
 
+
+  // ──────────────────────────────────────────────────────────────
+  // VAULX-EN-VELIN — angle : commune limitrophe du siège, fuites et réparations rapides
+  // Aucune réalisation publiée à Vaulx-en-Velin : chantiers voisins uniquement
+  // ──────────────────────────────────────────────────────────────
+  {
+    slug: "couvreur-vaulx-en-velin",
+    city: "Vaulx-en-Velin",
+    postalCode: "69120",
+    primaryKeyword: "couvreur Vaulx-en-Velin",
+    metaTitle: "Couvreur à Vaulx-en-Velin, voisin de Décines – Urgence 7j/7",
+    metaDescription:
+      "Couvreur voisin de Vaulx-en-Velin : recherche de fuite, réparation de tuiles, gouttières et rénovation de toiture, 7j/7. Diagnostic et devis gratuits par Jrenov, basé à Décines-Charpieu.",
+    h1: "Couvreur à Vaulx-en-Velin : fuites, réparations et rénovation",
+    heroBadge: "Vaulx-en-Velin (69120) · commune voisine de notre siège",
+    heroLead:
+      "Notre siège de Décines-Charpieu touche Vaulx-en-Velin : pour une fuite, une tuile déplacée ou une couverture à refaire, votre couvreur est juste à côté.",
+    intro: {
+      title: "Un couvreur de la commune d'à côté",
+      paragraphs: [
+        "Vaulx-en-Velin et Décines-Charpieu sont des communes limitrophes. Pour Jrenov, intervenir à Vaulx-en-Velin, c'est rester dans notre secteur le plus proche : la visite de diagnostic s'organise vite et une urgence peut être prise en charge le jour même selon les disponibilités.",
+        "Du Village aux quartiers pavillonnaires de Vaulx Sud, en passant par le Carré de Soie, nous intervenons sur des maisons individuelles, des maisons de ville et de petits immeubles, pour des particuliers comme pour des copropriétés.",
+      ],
+    },
+    context: {
+      title: "Des toitures très différentes d'un quartier à l'autre",
+      paragraphs: [
+        "Vaulx-en-Velin réunit un bourg ancien, de grands ensembles, des lotissements et des constructions récentes. Les maisons sont le plus souvent couvertes de tuiles mécaniques ou romanes, tandis que les immeubles ont fréquemment des toits-terrasses dont l'étanchéité relève d'une autre approche.",
+        "Dans tous les cas, une fuite se cherche d'abord aux points de jonction : pied de cheminée, rive, fenêtre de toit, noue ou relevé d'étanchéité. Une tache au plafond apparaît rarement à l'aplomb de l'entrée d'eau, d'où l'intérêt d'un diagnostic avant de chiffrer une réparation.",
+      ],
+    },
+    issues: {
+      title: "Les demandes que nous traitons à Vaulx-en-Velin",
+      items: [
+        {
+          title: "Fuite après un orage",
+          text: "Tuiles déplacées, solin fendu ou gouttière qui déborde : nous mettons d'abord hors d'eau, puis nous réparons durablement.",
+        },
+        {
+          title: "Tuiles cassées ou poreuses",
+          text: "Un remplacement ciblé suffit souvent quand le reste de la couverture est sain. Le diagnostic le confirme avant tout devis.",
+        },
+        {
+          title: "Couverture en fin de vie",
+          text: "Quand les réparations se multiplient, une réfection avec écran de sous-toiture devient plus économique sur la durée.",
+        },
+      ],
+    },
+    services: {
+      title: "Nos prestations à Vaulx-en-Velin",
+      intro: "Depuis Décines-Charpieu, toutes nos prestations sont disponibles à Vaulx-en-Velin :",
+      items: [
+        {
+          service: "recherche-de-fuite",
+          text: "Recherche de l'entrée d'eau, bâchage provisoire si nécessaire, puis réparation de la zone en cause.",
+        },
+        {
+          service: "couverture",
+          text: "Remplacement de tuiles, reprise de faîtage, rénovation partielle ou complète de la couverture.",
+        },
+        {
+          service: "zinguerie",
+          text: "Gouttières, descentes, solins et abergements de cheminée en zinc ou en aluminium.",
+        },
+        {
+          service: "isolation",
+          text: "Isolation des combles perdus ou aménagés, à étudier avec la couverture si une réfection est prévue.",
+        },
+        {
+          service: "fenetres-de-toit",
+          text: "Pose et remplacement de fenêtres de toit, avec reprise de l'étanchéité autour de l'ouverture.",
+        },
+      ],
+    },
+    realisations: {
+      title: "Nos chantiers autour de Vaulx-en-Velin",
+      intro:
+        "Nous n'avons pas encore publié de chantier situé à Vaulx-en-Velin. Voici des interventions réalisées dans les communes qui l'entourent :",
+      localSlugs: [],
+      nearbyTitle: "À Décines-Charpieu, Villeurbanne, Bron et Meyzieu",
+      nearbySlugs: [
+        "remplacement-velux-ancien-decines",
+        "renovation-couverture-tuiles-villeurbanne",
+        "nettoyage-toiture-fenetre-de-toit-bron",
+        "habillage-bandeaux-rive-alu-meyzieu",
+      ],
+    },
+    processIntro:
+      "À Vaulx-en-Velin, la visite de diagnostic se cale rapidement puisque nous sommes basés dans la commune voisine. Pour une fuite active, appelez directement : nous vous dirons si une mise hors d'eau s'impose avant la réparation.",
+    nearby: {
+      title: "Autour de Vaulx-en-Velin",
+      intro: "Nous intervenons aussi dans les communes voisines :",
+      cities: [
+        { name: "Décines-Charpieu", slug: "couvreur-decines-charpieu" },
+        { name: "Villeurbanne", slug: "couvreur-villeurbanne" },
+        { name: "Bron", slug: "couvreur-bron" },
+        { name: "Rillieux-la-Pape", slug: "couvreur-rillieux-la-pape" },
+        { name: "Meyzieu", slug: "couvreur-meyzieu" },
+      ],
+    },
+    faq: [
+      {
+        question: "Intervenez-vous en urgence à Vaulx-en-Velin ?",
+        answer:
+          `Oui. Vaulx-en-Velin est voisine de notre siège de Décines-Charpieu et nous prenons les urgences 7j/7. Pour une fuite active, appelez le ${BUSINESS.phoneDisplay} : nous organisons une mise hors d'eau avant la réparation.`,
+      },
+      {
+        question: "Faut-il refaire tout le toit pour une seule fuite ?",
+        answer:
+          "Rarement. Une fuite vient le plus souvent d'un point précis (tuile, solin, noue, raccord de fenêtre de toit). Nous réparons ce point, et nous ne proposons une réfection que si l'ensemble de la couverture est usé.",
+      },
+      {
+        question: "Travaillez-vous pour les copropriétés de Vaulx-en-Velin ?",
+        answer:
+          "Oui, pour des réparations de couverture et de zinguerie sur de petits immeubles. Le devis est établi après une visite organisée avec le syndic ou le conseil syndical.",
+      },
+    ],
+    sectionOrder: ["intro", "issues", "services", "context", "realisations", "faq", "process", "nearby"],
+  },
+
+  // ──────────────────────────────────────────────────────────────
+  // PUSIGNAN — angle : entretien de couverture et bas de toit, village de l'Est lyonnais
+  // Aucune réalisation publiée à Pusignan : chantiers voisins (Jonage, Meyzieu, Genas)
+  // ──────────────────────────────────────────────────────────────
+  {
+    slug: "couvreur-pusignan",
+    city: "Pusignan",
+    postalCode: "69330",
+    primaryKeyword: "couvreur Pusignan",
+    metaTitle: "Couvreur à Pusignan – Démoussage, gouttières, rénovation",
+    metaDescription:
+      "Couvreur à Pusignan : démoussage et hydrofuge, gouttières et rives en aluminium, réparation et rénovation de toiture. Chantiers réalisés à Jonage, Meyzieu et Genas. Devis gratuit.",
+    h1: "Couvreur à Pusignan : entretien, zinguerie et rénovation de toiture",
+    heroBadge: "Pusignan (69330) · Est lyonnais",
+    heroLead:
+      "Toiture noircie par les mousses, gouttières qui débordent, bandeaux à protéger : à Pusignan, nous entretenons et rénovons les toitures des maisons du village et des lotissements.",
+    intro: {
+      title: "Pusignan, à deux pas de Jonage et Meyzieu",
+      paragraphs: [
+        "Pusignan se trouve à l'est de Meyzieu et au sud de Jonage, aux portes de la plaine de l'Est lyonnais. La commune partage le code postal 69330 avec ces deux voisines, où Jrenov a déjà réalisé plusieurs chantiers.",
+        "Depuis notre siège de Décines-Charpieu, la route est courte : nous intervenons à Pusignan pour l'entretien courant d'une toiture comme pour sa rénovation complète.",
+      ],
+    },
+    context: {
+      title: "Entretenir une toiture avant qu'elle ne fuie",
+      paragraphs: [
+        "Les maisons de Pusignan sont majoritairement couvertes de tuiles, souvent romanes ou mécaniques. Avec le temps, les mousses et lichens retiennent l'humidité et accélèrent le vieillissement des tuiles. Un nettoyage suivi d'un traitement, comme celui que nous avons réalisé à Jonage, prolonge la durée de vie de la couverture.",
+        "Les bas de toit méritent la même attention : des bandeaux en bois exposés aux intempéries se dégradent, et une gouttière mal réglée renvoie l'eau contre la façade. Un habillage en aluminium et une évacuation des eaux pluviales bien dimensionnée règlent ces deux problèmes en une seule intervention.",
+      ],
+    },
+    issues: {
+      title: "Ce que l'on nous demande à Pusignan",
+      items: [
+        {
+          title: "Toiture verdie par les mousses",
+          text: "Nettoyage à basse pression adapté au matériau, puis traitement anti-mousse et, si utile, hydrofuge.",
+        },
+        {
+          title: "Bandeaux et sous-faces abîmés",
+          text: "Bois qui s'écaille ou pourrit en bas de toit : un habillage aluminium le protège sans entretien.",
+        },
+        {
+          title: "Gouttières qui débordent",
+          text: "Pente mal réglée, crochets tordus ou descente bouchée : nous réparons ou remplaçons la gouttière.",
+        },
+      ],
+    },
+    services: {
+      title: "Nos prestations à Pusignan",
+      intro: "Pour l'entretien comme pour les travaux plus lourds :",
+      items: [
+        {
+          service: "demoussage",
+          text: "Nettoyage de couverture, traitement anti-mousse et hydrofuge coloré selon l'état des tuiles.",
+        },
+        {
+          service: "zinguerie",
+          text: "Gouttières aluminium sur mesure, descentes, habillage des rives, bandeaux et sous-faces.",
+        },
+        {
+          service: "couverture",
+          text: "Réparation de tuiles, reprise de faîtage, rénovation partielle ou complète de la toiture.",
+        },
+        {
+          service: "isolation",
+          text: "Isolation des combles perdus par soufflage ou isolation sous rampants.",
+        },
+        {
+          service: "recherche-de-fuite",
+          text: "Recherche et réparation d'infiltration, avec mise hors d'eau en urgence si nécessaire.",
+        },
+      ],
+    },
+    realisations: {
+      title: "Nos chantiers près de Pusignan",
+      intro:
+        "Aucun chantier à Pusignan n'est encore publié sur notre site. Ces réalisations, dans les communes voisines, montrent le type d'entretien que nous proposons :",
+      localSlugs: [],
+      nearbyTitle: "À Jonage, Meyzieu et Genas",
+      nearbySlugs: [
+        "demoussage-hydrofuge-tuiles-jonage",
+        "habillage-bandeaux-rive-alu-meyzieu",
+        "demoussage-toiture-ecologique-genas",
+      ],
+    },
+    processIntro:
+      "À Pusignan, la visite permet de vérifier l'état des tuiles avant tout démoussage : une tuile fendue se remplace, elle ne se traite pas. Le devis distingue clairement l'entretien des éventuelles réparations.",
+    nearby: {
+      title: "Communes voisines de Pusignan",
+      intro: "Nous intervenons également autour de Pusignan :",
+      cities: [
+        { name: "Jonage", slug: "couvreur-jonage" },
+        { name: "Meyzieu", slug: "couvreur-meyzieu" },
+        { name: "Genas", slug: "couvreur-genas" },
+        { name: "Saint-Bonnet-de-Mure", slug: "couvreur-saint-bonnet-de-mure" },
+        { name: "Colombier-Saugnieu" },
+      ],
+    },
+    faq: [
+      {
+        question: "Tous les combien faut-il démousser une toiture ?",
+        answer:
+          "Il n'y a pas de fréquence fixe : cela dépend de l'exposition, des arbres proches et du matériau. Un contrôle tous les quelques années permet d'intervenir avant que les mousses n'abîment les tuiles.",
+      },
+      {
+        question: "L'hydrofuge est-il obligatoire après un démoussage ?",
+        answer:
+          "Non. Il est utile sur des tuiles saines mais devenues poreuses. Sur une couverture fissurée ou en fin de vie, il ne remplace pas une réparation ni une réfection.",
+      },
+      {
+        question: "Pusignan est-elle dans votre zone d'intervention ?",
+        answer:
+          `Oui, Pusignan fait partie de notre secteur proche, à l'est de Meyzieu et au sud de Jonage. Pour un devis gratuit, appelez le ${BUSINESS.phoneDisplay} ou décrivez votre projet en ligne.`,
+      },
+    ],
+    sectionOrder: ["intro", "context", "issues", "realisations", "services", "process", "faq", "nearby"],
+  },
+
+  // ──────────────────────────────────────────────────────────────
+  // SAINT-BONNET-DE-MURE — angle : pavillons et isolation, Est lyonnais hors Métropole
+  // Aucune réalisation publiée à Saint-Bonnet-de-Mure : chantiers voisins uniquement
+  // ──────────────────────────────────────────────────────────────
+  {
+    slug: "couvreur-saint-bonnet-de-mure",
+    city: "Saint-Bonnet-de-Mure",
+    postalCode: "69720",
+    primaryKeyword: "couvreur Saint-Bonnet-de-Mure",
+    metaTitle: "Couvreur à Saint-Bonnet-de-Mure – Toiture et isolation",
+    metaDescription:
+      "Couvreur à Saint-Bonnet-de-Mure : réparation et rénovation de toiture, isolation des combles, zinguerie et démoussage. Artisan de l'Est lyonnais, devis gratuit et sans engagement.",
+    h1: "Couvreur à Saint-Bonnet-de-Mure : toiture, isolation et entretien",
+    heroBadge: "Saint-Bonnet-de-Mure (69720) · Est lyonnais",
+    heroLead:
+      "Rénover la couverture d'un pavillon, isoler ses combles ou réparer une fuite : à Saint-Bonnet-de-Mure, nous intervenons depuis Décines-Charpieu, en passant par Genas.",
+    intro: {
+      title: "Saint-Bonnet-de-Mure, dans l'Est lyonnais",
+      paragraphs: [
+        "Saint-Bonnet-de-Mure est située à l'est de Genas et de Saint-Priest, le long de l'ancienne route nationale 6. Hors de la Métropole, la commune fait partie de la communauté de communes de l'Est lyonnais, avec sa voisine Saint-Laurent-de-Mure.",
+        "Jrenov intervient régulièrement dans ce secteur : nos chantiers de Genas, Chassieu et Saint-Priest sont sur la route depuis notre siège de Décines-Charpieu.",
+      ],
+    },
+    context: {
+      title: "Des pavillons à rénover et à mieux isoler",
+      paragraphs: [
+        "Une grande partie des maisons de Saint-Bonnet-de-Mure sont des pavillons construits par vagues successives de lotissements. Les plus anciens arrivent à l'âge où la couverture demande une rénovation et où l'isolation d'origine ne correspond plus aux attentes de confort.",
+        "C'est le bon moment pour réfléchir aux deux à la fois. Isoler les combles perdus par soufflage, comme nous l'avons fait à Chassieu, est un chantier rapide ; quand la couverture doit être refaite, l'isolation peut être étudiée en même temps pour traiter correctement la ventilation et l'étanchéité.",
+      ],
+    },
+    issues: {
+      title: "Les problèmes de toiture que nous rencontrons",
+      items: [
+        {
+          title: "Combles mal isolés",
+          text: "Isolant tassé ou trop mince : la maison chauffe l'été et perd sa chaleur l'hiver. Une isolation par soufflage se réalise en une journée.",
+        },
+        {
+          title: "Faîtage et rives fatigués",
+          text: "Mortier fissuré au faîtage ou tuiles de rive descellées : ces points sont les premiers à céder au vent.",
+        },
+        {
+          title: "Couverture vieillissante",
+          text: "Tuiles poreuses et mousses installées : selon leur état, un entretien ou une rénovation est à prévoir.",
+        },
+      ],
+    },
+    services: {
+      title: "Nos prestations à Saint-Bonnet-de-Mure",
+      intro: "Pour les maisons de Saint-Bonnet-de-Mure, nous proposons :",
+      items: [
+        {
+          service: "isolation",
+          text: "Isolation des combles perdus par soufflage, isolation des rampants ou par l'extérieur lors d'une réfection.",
+        },
+        {
+          service: "couverture",
+          text: "Rénovation de couverture en tuiles, reprise de faîtage et de rives, remplacement de tuiles cassées.",
+        },
+        {
+          service: "demoussage",
+          text: "Nettoyage et traitement des tuiles pour prolonger la vie de la couverture.",
+        },
+        {
+          service: "zinguerie",
+          text: "Gouttières, descentes et habillage des bas de toit en aluminium.",
+        },
+        {
+          service: "fenetres-de-toit",
+          text: "Création ou remplacement de fenêtres de toit pour aménager les combles.",
+        },
+      ],
+    },
+    realisations: {
+      title: "Nos chantiers dans l'Est lyonnais",
+      intro:
+        "Nous n'avons pas encore publié de chantier à Saint-Bonnet-de-Mure. Voici des interventions réalisées dans les communes voisines :",
+      localSlugs: [],
+      nearbyTitle: "À Chassieu, Genas et Saint-Priest",
+      nearbySlugs: [
+        "isolation-combles-perdus-laine-roche-chassieu",
+        "demoussage-toiture-ecologique-genas",
+        "traitement-charpente-bois-saint-priest",
+      ],
+    },
+    processIntro:
+      "À Saint-Bonnet-de-Mure, la visite porte sur la couverture et, si vous le souhaitez, sur les combles : vous recevez un devis qui distingue clairement la toiture et l'isolation.",
+    nearby: {
+      title: "Autour de Saint-Bonnet-de-Mure",
+      intro: "Nous intervenons aussi dans les communes proches :",
+      cities: [
+        { name: "Saint-Laurent-de-Mure", slug: "couvreur-saint-laurent-de-mure" },
+        { name: "Genas", slug: "couvreur-genas" },
+        { name: "Saint-Priest", slug: "couvreur-saint-priest" },
+        { name: "Pusignan", slug: "couvreur-pusignan" },
+        { name: "Chassieu", slug: "couvreur-chassieu" },
+      ],
+    },
+    faq: [
+      {
+        question: "Faut-il refaire la toiture avant d'isoler les combles ?",
+        answer:
+          "Pas forcément. Si la couverture est étanche, les combles perdus peuvent être isolés tout de suite. En revanche, une fuite doit être réparée avant : un isolant mouillé perd son efficacité.",
+      },
+      {
+        question: "Combien de temps dure une isolation de combles perdus ?",
+        answer:
+          "Sur une maison individuelle, l'isolation par soufflage se fait en général dans la journée. À Chassieu, notre dernier chantier de ce type a duré une journée.",
+      },
+      {
+        question: "Vous déplacez-vous à Saint-Bonnet-de-Mure pour un devis ?",
+        answer:
+          `Oui, la visite et le devis sont gratuits. Saint-Bonnet-de-Mure est dans notre secteur de l'Est lyonnais. Appelez le ${BUSINESS.phoneDisplay} ou faites votre demande en ligne.`,
+      },
+    ],
+    sectionOrder: ["intro", "context", "services", "issues", "realisations", "process", "faq", "nearby"],
+  },
+
+  // ──────────────────────────────────────────────────────────────
+  // SAINT-LAURENT-DE-MURE — angle : maisons anciennes en pisé, débords de toit, dépendances
+  // Aucune réalisation publiée à Saint-Laurent-de-Mure : chantiers voisins uniquement
+  // ──────────────────────────────────────────────────────────────
+  {
+    slug: "couvreur-saint-laurent-de-mure",
+    city: "Saint-Laurent-de-Mure",
+    postalCode: "69720",
+    primaryKeyword: "couvreur Saint-Laurent-de-Mure",
+    metaTitle: "Couvreur à Saint-Laurent-de-Mure – Maisons et dépendances",
+    metaDescription:
+      "Couvreur à Saint-Laurent-de-Mure : toitures de maisons anciennes et de pavillons, débords de toit, gouttières, dépendances en bac acier et traitement des tuiles. Devis gratuit.",
+    h1: "Couvreur à Saint-Laurent-de-Mure : maisons anciennes, pavillons et dépendances",
+    heroBadge: "Saint-Laurent-de-Mure (69720) · Est lyonnais",
+    heroLead:
+      "Corps de ferme, maison en pisé, pavillon récent ou hangar : à Saint-Laurent-de-Mure, chaque toiture a ses contraintes. Nous intervenons sur l'ensemble de la propriété.",
+    intro: {
+      title: "Saint-Laurent-de-Mure, entre plaine agricole et lotissements",
+      paragraphs: [
+        "Saint-Laurent-de-Mure se trouve à l'est de Saint-Bonnet-de-Mure, en direction de l'aéroport Lyon-Saint-Exupéry et du Nord-Isère. La commune mêle un centre ancien, d'anciennes fermes et des quartiers pavillonnaires plus récents.",
+        "Jrenov intervient depuis Décines-Charpieu dans tout ce secteur, de Genas jusqu'à Saint-Quentin-Fallavier, où nous avons récemment traité une couverture en tuiles.",
+      ],
+    },
+    context: {
+      title: "Les maisons anciennes de l'Est lyonnais et leur toiture",
+      paragraphs: [
+        "Dans l'Est lyonnais, beaucoup de maisons anciennes et de corps de ferme sont bâtis en pisé, une construction en terre crue. Le pisé supporte mal l'eau : sa protection dépend directement de la toiture, de larges débords et de gouttières en bon état. Une gouttière percée ou une rive abîmée peut, avec le temps, fragiliser un mur.",
+        "Sur ces propriétés, les dépendances (granges, hangars, garages) ont souvent une couverture à part. Quand elle est à refaire, le bac acier avec feutre anti-condensation est une solution durable, comme sur le garage que nous avons rénové à Corbas.",
+      ],
+    },
+    issues: {
+      title: "Ce que nous traitons à Saint-Laurent-de-Mure",
+      items: [
+        {
+          title: "Eau qui ruisselle sur les murs",
+          text: "Gouttière percée, descente déboîtée ou débord trop court : sur un mur en pisé, l'évacuation des eaux pluviales est prioritaire.",
+        },
+        {
+          title: "Toiture de grange ou de hangar",
+          text: "Tôles rouillées ou anciennes plaques : la couverture d'une dépendance se refait en bac acier.",
+        },
+        {
+          title: "Tuiles couvertes de lichens",
+          text: "Un nettoyage suivi d'un traitement limite le retour des mousses et protège les tuiles.",
+        },
+      ],
+    },
+    services: {
+      title: "Nos prestations à Saint-Laurent-de-Mure",
+      intro: "Pour la maison et l'ensemble de ses bâtiments :",
+      items: [
+        {
+          service: "zinguerie",
+          text: "Gouttières, descentes, rives et habillage des débords de toit, en zinc ou en aluminium.",
+        },
+        {
+          service: "couverture",
+          text: "Réparation et rénovation de couvertures en tuiles, couverture de dépendances en bac acier.",
+        },
+        {
+          service: "demoussage",
+          text: "Nettoyage des tuiles et traitement par pulvérisation contre les mousses et lichens.",
+        },
+        {
+          service: "isolation",
+          text: "Isolation des combles et isolation de la couverture lors d'une réfection.",
+        },
+        {
+          service: "recherche-de-fuite",
+          text: "Diagnostic d'infiltration et réparation ciblée, mise hors d'eau en urgence.",
+        },
+      ],
+    },
+    realisations: {
+      title: "Nos chantiers entre Est lyonnais et Nord-Isère",
+      intro:
+        "Aucun chantier à Saint-Laurent-de-Mure n'est encore publié. Voici des interventions comparables réalisées dans le secteur :",
+      localSlugs: [],
+      nearbyTitle: "À Saint-Quentin-Fallavier, Corbas et Bourgoin-Jallieu",
+      nearbySlugs: [
+        "traitement-toiture-saint-quentin-fallavier",
+        "renovation-toiture-garages-corbas",
+        "ecran-isolant-sous-toiture-bourgoin-jallieu",
+      ],
+    },
+    processIntro:
+      "À Saint-Laurent-de-Mure, la visite peut porter sur la maison et ses dépendances en une seule fois. Vous recevez un devis détaillé bâtiment par bâtiment pour décider de l'ordre des travaux.",
+    nearby: {
+      title: "Communes voisines de Saint-Laurent-de-Mure",
+      intro: "Nous intervenons aussi autour de Saint-Laurent-de-Mure :",
+      cities: [
+        { name: "Saint-Bonnet-de-Mure", slug: "couvreur-saint-bonnet-de-mure" },
+        { name: "Genas", slug: "couvreur-genas" },
+        { name: "Saint-Quentin-Fallavier", slug: "couvreur-saint-quentin-fallavier" },
+        { name: "Colombier-Saugnieu" },
+        { name: "Grenay" },
+      ],
+    },
+    faq: [
+      {
+        question: "Comment protéger un mur en pisé grâce à la toiture ?",
+        answer:
+          "En gardant les eaux de pluie loin du mur : débords de toit suffisants, gouttières étanches et descentes qui évacuent loin du pied de façade. Nous vérifions ces trois points lors de la visite.",
+      },
+      {
+        question: "Refaites-vous la toiture d'une grange ou d'un hangar ?",
+        answer:
+          "Oui. Pour une dépendance, nous proposons le plus souvent du bac acier avec feutre anti-condensation. Si l'ancienne couverture peut contenir de l'amiante, son retrait doit être confié à une entreprise agréée avant notre intervention.",
+      },
+      {
+        question: "Saint-Laurent-de-Mure est-elle dans votre secteur ?",
+        answer:
+          `Oui. Nous intervenons dans tout l'Est lyonnais depuis Décines-Charpieu, jusqu'au Nord-Isère. Pour une visite gratuite, appelez le ${BUSINESS.phoneDisplay}.`,
+      },
+    ],
+    sectionOrder: ["intro", "context", "issues", "services", "realisations", "faq", "process", "nearby"],
+  },
+
+  // ──────────────────────────────────────────────────────────────
+  // MIRIBEL (01) — angle : bourg ancien de la Côtière, cheminées, faîtages, pentes
+  // Aucune réalisation publiée à Miribel : chantiers voisins uniquement
+  // ──────────────────────────────────────────────────────────────
+  {
+    slug: "couvreur-miribel",
+    city: "Miribel",
+    postalCode: "01700",
+    primaryKeyword: "couvreur Miribel",
+    metaTitle: "Couvreur à Miribel (01) – Faîtage, cheminée, Côtière",
+    metaDescription:
+      "Couvreur à Miribel (Ain) : réparation de toiture, faîtage, cheminée et zinguerie, rénovation et isolation. Jrenov intervient sur la Côtière depuis l'Est lyonnais. Devis gratuit.",
+    h1: "Couvreur à Miribel : réparation et rénovation de toiture",
+    heroBadge: "Miribel (01700) · Côtière de l'Ain",
+    heroLead:
+      "Maison ancienne du centre-bourg, villa sur les pentes de la Côtière ou pavillon des Échets : à Miribel, nous réparons et rénovons toutes les toitures.",
+    intro: {
+      title: "Miribel, de l'autre côté du Rhône",
+      paragraphs: [
+        "Miribel est une commune de la Côtière de l'Ain, au nord-est de Lyon. Son centre ancien s'accroche à la pente qui domine la plaine du Rhône et le Grand Parc Miribel-Jonage, tandis que le hameau des Échets s'étend sur le plateau.",
+        "Jrenov est basé à Décines-Charpieu, de l'autre côté du parc. Nous intervenons à Miribel comme dans les communes voisines de la Côtière, Beynost, Montluel ou Dagneux, où nous avons déjà réalisé un chantier.",
+      ],
+    },
+    context: {
+      title: "Toitures en pente et maisons anciennes",
+      paragraphs: [
+        "Le bâti ancien de Miribel compte de nombreuses maisons de bourg aux toitures en tuiles, avec cheminées et murs mitoyens. Les raccords y sont les points faibles : solins contre les murs voisins, abergements de cheminée et faîtages scellés au mortier qui se fissure avec les années.",
+        "Une reprise de faîtage à sec, avec closoir ventilé, évite de refaire le scellement tous les quelques ans et améliore la ventilation de la couverture. C'est l'intervention que nous avons réalisée à Rillieux-la-Pape, à quelques kilomètres de Miribel.",
+      ],
+    },
+    issues: {
+      title: "Les problèmes de toiture fréquents à Miribel",
+      items: [
+        {
+          title: "Faîtage qui se dégrade",
+          text: "Mortier fissuré, faîtières qui bougent : l'eau s'infiltre au sommet du toit. Une reprise à sec règle le problème durablement.",
+        },
+        {
+          title: "Infiltration autour de la cheminée",
+          text: "Un abergement ancien ou un solin fendu laisse passer l'eau. Nous le refaisons en zinc façonné.",
+        },
+        {
+          title: "Tuiles glissées sur un pan pentu",
+          text: "Sur les toits en pente, une tuile mal accrochée finit par glisser. Un remplacement rapide évite une fuite.",
+        },
+      ],
+    },
+    services: {
+      title: "Nos prestations à Miribel",
+      intro: "À Miribel, nous intervenons pour :",
+      items: [
+        {
+          service: "couverture",
+          text: "Réparation de tuiles, reprise de faîtage, rénovation partielle ou complète de la couverture.",
+        },
+        {
+          service: "zinguerie",
+          text: "Abergements de cheminée, solins, noues, gouttières et descentes.",
+        },
+        {
+          service: "recherche-de-fuite",
+          text: "Recherche de l'origine d'une infiltration et réparation, mise hors d'eau si nécessaire.",
+        },
+        {
+          service: "isolation",
+          text: "Isolation des combles et, lors d'une réfection, isolation de la toiture.",
+        },
+        {
+          service: "demoussage",
+          text: "Nettoyage et traitement des tuiles, en particulier sur les pans exposés au nord.",
+        },
+      ],
+    },
+    realisations: {
+      title: "Nos chantiers près de Miribel",
+      intro:
+        "Nous n'avons pas encore publié de chantier à Miribel. Ces réalisations, de part et d'autre du Rhône, montrent les interventions que nous y proposons :",
+      localSlugs: [],
+      nearbyTitle: "À Rillieux-la-Pape, Dagneux et Brignais",
+      nearbySlugs: [
+        "faitage-closoir-ventile-rillieux-la-pape",
+        "pose-gouttieres-alu-sur-mesure-dagneux",
+        "reparation-fuite-cheminee-brignais",
+      ],
+    },
+    processIntro:
+      "À Miribel, la visite commence par les raccords (faîtage, cheminée, solins), là où naissent la plupart des fuites sur le bâti ancien. Le devis précise ce qui relève de la réparation et ce qui justifierait une rénovation.",
+    nearby: {
+      title: "Autour de Miribel",
+      intro: "Sur la Côtière et de l'autre côté du Rhône, nous intervenons aussi à :",
+      cities: [
+        { name: "Beynost", slug: "couvreur-beynost" },
+        { name: "Montluel", slug: "couvreur-montluel" },
+        { name: "Rillieux-la-Pape", slug: "couvreur-rillieux-la-pape" },
+        { name: "Neyron" },
+        { name: "Saint-Maurice-de-Beynost" },
+      ],
+    },
+    faq: [
+      {
+        question: "Intervenez-vous dans l'Ain, à Miribel ?",
+        answer:
+          `Oui. Miribel est sur la Côtière, juste de l'autre côté du Grand Parc Miribel-Jonage par rapport à notre siège de Décines-Charpieu. Pour un devis gratuit, appelez le ${BUSINESS.phoneDisplay}.`,
+      },
+      {
+        question: "Pourquoi remplacer le mortier du faîtage par un closoir ?",
+        answer:
+          "C'est une pose des tuiles faîtières sans mortier, sur un closoir ventilé fixé à une lisse. Il ne se fissure pas comme un scellement et laisse respirer la toiture.",
+      },
+      {
+        question: "Ma cheminée fuit : faut-il la démolir ?",
+        answer:
+          "Non, dans la plupart des cas. La fuite vient souvent de l'abergement, c'est-à-dire du raccord entre la cheminée et la couverture. Le refaire en zinc suffit généralement à retrouver l'étanchéité.",
+      },
+    ],
+    sectionOrder: ["intro", "issues", "context", "services", "realisations", "faq", "process", "nearby"],
+  },
+
+  // ──────────────────────────────────────────────────────────────
+  // BEYNOST (01) — angle : villas de la Côtière, gouttières et eaux pluviales, bas de toit
+  // Aucune réalisation publiée à Beynost : chantiers voisins (Dagneux, Dardilly)
+  // ──────────────────────────────────────────────────────────────
+  {
+    slug: "couvreur-beynost",
+    city: "Beynost",
+    postalCode: "01700",
+    primaryKeyword: "couvreur Beynost",
+    metaTitle: "Couvreur à Beynost – Gouttières alu sur mesure (01)",
+    metaDescription:
+      "Couvreur à Beynost (Ain) : gouttières aluminium sur mesure, habillage des rives et sous-faces, réparation et rénovation de toiture. Chantier réalisé à Dagneux. Devis gratuit.",
+    h1: "Couvreur à Beynost : gouttières, bas de toit et couverture",
+    heroBadge: "Beynost (01700) · Côtière de l'Ain",
+    heroLead:
+      "Sur les pentes de la Côtière, l'eau de pluie doit être bien canalisée. À Beynost, nous posons des gouttières sur mesure et entretenons les toitures des villas et maisons de village.",
+    intro: {
+      title: "Beynost, entre Miribel et Montluel",
+      paragraphs: [
+        "Beynost s'étend sur la Côtière de l'Ain, entre Miribel et Montluel, du vieux village sur les pentes jusqu'aux quartiers résidentiels de la plaine. On y trouve beaucoup de maisons individuelles et de villas avec jardin.",
+        "Jrenov intervient sur la Côtière depuis Décines-Charpieu. À Dagneux, à quelques kilomètres de Beynost, nous avons équipé une villa d'un réseau complet de gouttières aluminium profilées sur place.",
+      ],
+    },
+    context: {
+      title: "Des maisons sur la pente : l'eau d'abord",
+      paragraphs: [
+        "Sur un terrain en pente, une gouttière qui déborde ou une descente mal raccordée envoie l'eau contre la façade, sur la terrasse ou vers le voisin en contrebas. Une évacuation des eaux pluviales bien dimensionnée fait partie intégrante de la toiture.",
+        "La gouttière aluminium en continu est profilée sur le chantier, à la longueur exacte de la façade : sans soudure ni raccord intermédiaire, elle limite les risques de fuite. Associée à un habillage aluminium des rives et sous-faces, elle supprime aussi la peinture régulière des bois de bas de toit.",
+      ],
+    },
+    issues: {
+      title: "Ce que nous traitons à Beynost",
+      items: [
+        {
+          title: "Gouttières qui fuient aux raccords",
+          text: "Les anciens éléments emboîtés se disjoignent. Une gouttière en continu supprime ces raccords.",
+        },
+        {
+          title: "Bois de bas de toit à repeindre",
+          text: "Bandeaux et sous-faces qui s'écaillent : un habillage aluminium les protège sans entretien.",
+        },
+        {
+          title: "Tuiles déplacées ou cassées",
+          text: "Après un coup de vent, nous remplaçons les tuiles abîmées et vérifions faîtage et rives.",
+        },
+      ],
+    },
+    services: {
+      title: "Nos prestations à Beynost",
+      intro: "Pour les maisons de Beynost, nous proposons :",
+      items: [
+        {
+          service: "zinguerie",
+          text: "Gouttières aluminium profilées sur place, descentes, habillage des rives, bandeaux et sous-faces.",
+        },
+        {
+          service: "couverture",
+          text: "Réparation et rénovation de couverture en tuiles, reprise de faîtage.",
+        },
+        {
+          service: "demoussage",
+          text: "Nettoyage de toiture, traitement anti-mousse et hydrofuge.",
+        },
+        {
+          service: "isolation",
+          text: "Isolation des combles perdus ou aménagés.",
+        },
+        {
+          service: "fenetres-de-toit",
+          text: "Pose ou remplacement de fenêtres de toit.",
+        },
+      ],
+    },
+    realisations: {
+      title: "Nos chantiers comparables",
+      intro:
+        "Aucun chantier à Beynost n'est encore publié. Voici des interventions de zinguerie et de couverture réalisées dans des maisons comparables :",
+      localSlugs: [],
+      nearbyTitle: "À Dagneux, Dardilly et Rillieux-la-Pape",
+      nearbySlugs: [
+        "pose-gouttieres-alu-sur-mesure-dagneux",
+        "habillage-alu-rives-gouttieres-dardilly",
+        "faitage-closoir-ventile-rillieux-la-pape",
+      ],
+    },
+    processIntro:
+      "À Beynost, la visite comprend un relevé des longueurs de façade et des points de descente, pour un devis de gouttières précis. Les éventuelles réparations de couverture sont chiffrées à part.",
+    nearby: {
+      title: "Communes voisines de Beynost",
+      intro: "Nous intervenons également sur le reste de la Côtière :",
+      cities: [
+        { name: "Miribel", slug: "couvreur-miribel" },
+        { name: "Montluel", slug: "couvreur-montluel" },
+        { name: "Saint-Maurice-de-Beynost" },
+        { name: "Thil" },
+        { name: "Dagneux" },
+      ],
+    },
+    faq: [
+      {
+        question: "Quel est l'avantage d'une gouttière aluminium en continu ?",
+        answer:
+          "Elle est profilée sur place à la longueur exacte de la façade, sans raccord intermédiaire. Moins de jonctions, c'est moins de risques de fuite, et l'aluminium ne rouille pas.",
+      },
+      {
+        question: "Combien de temps pour changer les gouttières d'une maison ?",
+        answer:
+          "Pour une villa, comptez en général une journée. À Dagneux, le réseau complet d'évacuation a été posé en une journée.",
+      },
+      {
+        question: "Vous déplacez-vous à Beynost pour un devis ?",
+        answer:
+          `Oui, Beynost fait partie de notre zone sur la Côtière de l'Ain. La visite et le devis sont gratuits : appelez le ${BUSINESS.phoneDisplay} ou faites votre demande en ligne.`,
+      },
+    ],
+    sectionOrder: ["intro", "context", "services", "realisations", "issues", "faq", "process", "nearby"],
+  },
+
+  // ──────────────────────────────────────────────────────────────
+  // MONTLUEL (01) — angle : ville ancienne, rénovation complète et noues
+  // Aucune réalisation publiée à Montluel : chantier voisin à Dagneux
+  // ──────────────────────────────────────────────────────────────
+  {
+    slug: "couvreur-montluel",
+    city: "Montluel",
+    postalCode: "01120",
+    primaryKeyword: "couvreur Montluel",
+    metaTitle: "Couvreur à Montluel – Noues, zinguerie, toits anciens",
+    metaDescription:
+      "Couvreur à Montluel (Ain) : rénovation de toitures anciennes, faîtage, noues et zinguerie, réparation de fuite et isolation. Chantier réalisé à Dagneux, commune voisine. Devis gratuit.",
+    h1: "Couvreur à Montluel : rénovation de toitures anciennes et récentes",
+    heroBadge: "Montluel (01120) · Côtière de l'Ain",
+    heroLead:
+      "Maison de ville du centre historique ou pavillon récent : à Montluel, nous diagnostiquons, réparons et rénovons votre toiture.",
+    intro: {
+      title: "Montluel, ville ancienne de la Côtière",
+      paragraphs: [
+        "Montluel est une petite ville ancienne de la Côtière de l'Ain, traversée par la Sereine, à l'est de Beynost et voisine de Dagneux. Son centre historique est entouré de quartiers résidentiels et de hameaux.",
+        "Nous intervenons à Montluel depuis notre siège de Décines-Charpieu. À Dagneux, commune voisine qui partage le code postal 01120, nous avons déjà équipé une villa de gouttières aluminium sur mesure.",
+      ],
+    },
+    context: {
+      title: "Rénover une toiture ancienne sans tout refaire à l'aveugle",
+      paragraphs: [
+        "Les maisons du centre de Montluel ont souvent des toitures complexes : pans multiples, noues, lucarnes et murs mitoyens. Chaque changement de pente est un point d'étanchéité à surveiller, en particulier les noues, où se concentre l'eau de deux pans.",
+        "Avant une rénovation, le diagnostic sert à distinguer ce qui peut être conservé de ce qui doit être remplacé : tuiles, liteaux, écran de sous-toiture, zinguerie. Une rénovation complète comprend en général un écran respirant, un litonnage neuf et la reprise de toutes les pièces de zinguerie.",
+      ],
+    },
+    issues: {
+      title: "Les travaux les plus demandés à Montluel",
+      items: [
+        {
+          title: "Noue qui laisse passer l'eau",
+          text: "Une noue rouillée ou percée provoque des infiltrations à l'angle de deux pans. Nous la remplaçons en zinc.",
+        },
+        {
+          title: "Couverture à rénover",
+          text: "Tuiles poreuses, liteaux fatigués, absence d'écran : une réfection complète redonne une toiture saine.",
+        },
+        {
+          title: "Gouttières et descentes à changer",
+          text: "Pour une maison comme pour une villa, nous posons des gouttières en zinc ou en aluminium sur mesure.",
+        },
+      ],
+    },
+    services: {
+      title: "Nos prestations à Montluel",
+      intro: "Pour les toitures anciennes comme pour les maisons récentes :",
+      items: [
+        {
+          service: "couverture",
+          text: "Rénovation complète ou partielle de couverture, reprise de faîtage et de rives, remplacement de tuiles.",
+        },
+        {
+          service: "zinguerie",
+          text: "Noues, solins, abergements, gouttières et descentes en zinc ou en aluminium.",
+        },
+        {
+          service: "isolation",
+          text: "Isolation de la toiture lors d'une réfection, isolation des combles perdus.",
+        },
+        {
+          service: "recherche-de-fuite",
+          text: "Diagnostic d'infiltration et réparation, mise hors d'eau en urgence.",
+        },
+        {
+          service: "fenetres-de-toit",
+          text: "Pose et remplacement de fenêtres de toit sur toitures anciennes ou récentes.",
+        },
+      ],
+    },
+    realisations: {
+      title: "Nos chantiers près de Montluel",
+      intro:
+        "Aucun chantier à Montluel n'est encore publié. Voici notre réalisation à Dagneux, commune voisine, et deux interventions comparables dans l'agglomération :",
+      localSlugs: [],
+      nearbyTitle: "À Dagneux, Francheville et Fontaines-sur-Saône",
+      nearbySlugs: [
+        "pose-gouttieres-alu-sur-mesure-dagneux",
+        "refection-noue-zinc-francheville",
+        "renovation-faitage-a-sec-fontaines-sur-saone",
+      ],
+    },
+    processIntro:
+      "À Montluel, nous examinons la toiture dans son ensemble avant de chiffrer : sur une couverture ancienne, une réparation ciblée et une rénovation complète n'ont pas le même coût ni la même durée de vie.",
+    nearby: {
+      title: "Autour de Montluel",
+      intro: "Nous intervenons aussi dans les communes voisines :",
+      cities: [
+        { name: "Beynost", slug: "couvreur-beynost" },
+        { name: "Miribel", slug: "couvreur-miribel" },
+        { name: "Dagneux" },
+        { name: "La Boisse" },
+        { name: "Balan" },
+      ],
+    },
+    faq: [
+      {
+        question: "Rénovez-vous les toitures anciennes à Montluel ?",
+        answer:
+          "Oui. Nous reprenons les toitures en tuiles du centre ancien, en respectant leur aspect, avec écran de sous-toiture, litonnage neuf et zinguerie refaite si nécessaire.",
+      },
+      {
+        question: "Une noue peut-elle être remplacée sans refaire tout le toit ?",
+        answer:
+          "Oui. On dépose les tuiles de part et d'autre de la noue, on remplace la noue métallique, puis on repose les tuiles. C'est ce que nous avons fait à Francheville.",
+      },
+      {
+        question: "Intervenez-vous à Montluel pour une urgence ?",
+        answer:
+          `Oui, nous prenons les urgences 7j/7 sur la Côtière de l'Ain. Appelez le ${BUSINESS.phoneDisplay} pour une mise hors d'eau rapide.`,
+      },
+    ],
+    sectionOrder: ["intro", "context", "issues", "realisations", "services", "process", "faq", "nearby"],
+  },
+
+  // ──────────────────────────────────────────────────────────────
+  // LIMONEST — angle : Monts d'Or, maisons en pierre, bas de toit et couvertures soignées
+  // Aucune réalisation publiée à Limonest : chantiers voisins (Dardilly, Champagne, Écully)
+  // ──────────────────────────────────────────────────────────────
+  {
+    slug: "couvreur-limonest",
+    city: "Limonest",
+    postalCode: "69760",
+    primaryKeyword: "couvreur Limonest",
+    metaTitle: "Couvreur à Limonest – Toitures des Monts d'Or",
+    metaDescription:
+      "Couvreur à Limonest : rénovation de toitures en tuiles, habillage alu des débords et gouttières, réparation de fuite. Chantiers réalisés à Dardilly, Écully et Champagne. Devis gratuit.",
+    h1: "Couvreur à Limonest : rénovation et entretien de toiture",
+    heroBadge: "Limonest (69760) · Monts d'Or",
+    heroLead:
+      "Maison en pierre du village, villa sur les coteaux des Monts d'Or : à Limonest, nous rénovons les couvertures et protégeons les bas de toit avec des finitions soignées.",
+    intro: {
+      title: "Limonest, au pied des Monts d'Or",
+      paragraphs: [
+        "Limonest se situe au nord-ouest de Lyon, au pied des Monts d'Or, entre Dardilly et Saint-Didier-au-Mont-d'Or. La commune associe un village ancien, des maisons de caractère et des quartiers résidentiels sur les coteaux.",
+        "Jrenov a déjà réalisé plusieurs chantiers dans ce secteur : à Dardilly, juste à côté, à Champagne-au-Mont-d'Or et à Écully. Nous intervenons à Limonest sur rendez-vous, depuis notre siège de Décines-Charpieu.",
+      ],
+    },
+    context: {
+      title: "Des maisons de caractère qui demandent des finitions soignées",
+      paragraphs: [
+        "Dans les Monts d'Or, les maisons anciennes sont souvent bâties en pierre locale et couvertes de tuiles, parfois sur des toitures à pentes marquées. Leur rénovation demande de respecter l'aspect d'origine : choix de la tuile, alignement, finition des rives et des noues.",
+        "Sur les villas plus récentes, l'enjeu porte souvent sur les bas de toit. Des bandeaux et sous-faces habillés en aluminium, avec gouttières et descentes assorties, protègent les bois sans peinture régulière, comme sur la maison de Dardilly que nous avons équipée.",
+      ],
+    },
+    issues: {
+      title: "Ce que nous traitons à Limonest",
+      items: [
+        {
+          title: "Couverture ancienne à rénover",
+          text: "Tuiles poreuses, liteaux fatigués : une réfection avec écran respirant redonne une toiture saine et conforme à l'aspect d'origine.",
+        },
+        {
+          title: "Débords de toit qui s'abîment",
+          text: "Bois qui grise et s'écaille sous les rives : un habillage alu met fin aux travaux de peinture.",
+        },
+        {
+          title: "Mousses sur les pans à l'ombre",
+          text: "Sur les coteaux boisés, les pans peu ensoleillés se couvrent vite de mousses : un démoussage les assainit.",
+        },
+      ],
+    },
+    services: {
+      title: "Nos prestations à Limonest",
+      intro: "À Limonest, nous intervenons pour :",
+      items: [
+        {
+          service: "couverture",
+          text: "Rénovation de couvertures en tuiles plates, romanes ou mécaniques, reprise de faîtage, de rives et de noues.",
+        },
+        {
+          service: "zinguerie",
+          text: "Habillage aluminium des bandeaux et sous-faces, gouttières et descentes en zinc ou en aluminium.",
+        },
+        {
+          service: "demoussage",
+          text: "Nettoyage, traitement anti-mousse et hydrofuge des tuiles.",
+        },
+        {
+          service: "isolation",
+          text: "Isolation par l'extérieur lors d'une réfection, ou isolation des combles.",
+        },
+        {
+          service: "fenetres-de-toit",
+          text: "Création et remplacement de fenêtres de toit.",
+        },
+      ],
+    },
+    realisations: {
+      title: "Nos chantiers dans les Monts d'Or et l'Ouest lyonnais",
+      intro:
+        "Nous n'avons pas encore publié de chantier à Limonest. Voici nos réalisations dans les communes voisines :",
+      localSlugs: [],
+      nearbyTitle: "À Dardilly, Champagne-au-Mont-d'Or et Écully",
+      nearbySlugs: [
+        "habillage-alu-rives-gouttieres-dardilly",
+        "renovation-toiture-tuiles-plat-champagne-au-mont-d-or",
+        "reparation-zinguerie-gouttiere-ecully",
+      ],
+    },
+    processIntro:
+      "À Limonest, nous planifions la visite à l'avance pour vous proposer un rendez-vous précis. Le devis détaille les matériaux choisis pour respecter l'aspect de votre maison.",
+    nearby: {
+      title: "Autour de Limonest",
+      intro: "Nous intervenons aussi dans les communes voisines :",
+      cities: [
+        { name: "Dardilly", slug: "couvreur-dardilly" },
+        { name: "Écully", slug: "couvreur-ecully" },
+        { name: "Champagne-au-Mont-d'Or" },
+        { name: "Saint-Didier-au-Mont-d'Or" },
+        { name: "Lissieu" },
+      ],
+    },
+    faq: [
+      {
+        question: "Respectez-vous l'aspect d'une maison ancienne lors d'une rénovation ?",
+        answer:
+          "Oui. Nous choisissons la tuile avec vous pour retrouver une teinte et un format proches de l'existant, et nous soignons rives, noues et faîtage. À Champagne-au-Mont-d'Or, nous avons ainsi refait une couverture en tuiles plates.",
+      },
+      {
+        question: "Un habillage aluminium convient-il à une maison des Monts d'Or ?",
+        answer:
+          "Oui, à condition de choisir une teinte adaptée aux menuiseries et à la façade. L'aluminium protège les bois des débords et ne demande plus de peinture.",
+      },
+      {
+        question: "Intervenez-vous à Limonest malgré la distance avec Décines ?",
+        answer:
+          `Oui. Nous avons plusieurs chantiers dans l'Ouest lyonnais et les Monts d'Or, et nous planifions les visites à l'avance. Appelez le ${BUSINESS.phoneDisplay} pour un rendez-vous.`,
+      },
+    ],
+    sectionOrder: ["intro", "context", "realisations", "services", "issues", "process", "faq", "nearby"],
+  },
+
+  // ──────────────────────────────────────────────────────────────
+  // GIVORS — angle : confluence Gier-Rhône, vieille ville, tuiles canal et faîtages
+  // Aucune réalisation publiée à Givors : chantiers voisins (Vienne, Saint-Genis-Laval, Brignais)
+  // ──────────────────────────────────────────────────────────────
+  {
+    slug: "couvreur-givors",
+    city: "Givors",
+    postalCode: "69700",
+    primaryKeyword: "couvreur Givors",
+    metaTitle: "Couvreur à Givors – Tuiles canal, faîtage et fuites",
+    metaDescription:
+      "Couvreur à Givors : réparation de toitures en tuiles canal, reprise de faîtage, abergements de cheminée et recherche de fuite. Jrenov intervient dans le sud lyonnais, devis gratuit.",
+    h1: "Couvreur à Givors : réparation de toiture, faîtage et cheminées",
+    heroBadge: "Givors (69700) · sud de l'agglomération lyonnaise",
+    heroLead:
+      "Maison de la vieille ville, pavillon sur les coteaux ou immeuble ancien : à Givors, nous réparons les toitures en tuiles et leurs points sensibles, du faîtage à la cheminée.",
+    intro: {
+      title: "Givors, au confluent du Gier et du Rhône",
+      paragraphs: [
+        "Givors est située au sud de l'agglomération lyonnaise, là où le Gier rejoint le Rhône. Ancienne ville industrielle, elle a conservé un centre ancien sur les pentes, entouré de quartiers résidentiels et de coteaux.",
+        "Jrenov intervient dans le sud lyonnais et la vallée du Rhône : nous avons réalisé des chantiers à Saint-Genis-Laval, à Brignais et à Vienne. Nous nous déplaçons à Givors sur rendez-vous, depuis notre siège de Décines-Charpieu.",
+      ],
+    },
+    context: {
+      title: "Les toitures en tuiles canal du sud lyonnais",
+      paragraphs: [
+        "Plus on descend la vallée du Rhône, plus les toitures à faible pente en tuiles canal ou romanes sont fréquentes. Leur point sensible est souvent le faîtage : scellé au mortier, il se fissure avec les variations de température et laisse passer l'eau.",
+        "La reprise du faîtage à sec, sur closoir ventilé, évite ces fissures et améliore la ventilation de la couverture. Nous l'avons réalisée à Vienne sur une toiture en tuiles canal. Les abergements de cheminée, nombreux sur les maisons anciennes, méritent la même attention.",
+      ],
+    },
+    issues: {
+      title: "Les problèmes de toiture que nous traitons à Givors",
+      items: [
+        {
+          title: "Faîtage fissuré",
+          text: "Mortier qui se décolle, faîtières qui bougent : l'eau entre par le sommet du toit. Une reprise à sec règle le problème.",
+        },
+        {
+          title: "Fuite au pied de la cheminée",
+          text: "Abergement ancien ou solin fendu : nous refaisons le raccord en zinc façonné.",
+        },
+        {
+          title: "Tuiles canal déplacées",
+          text: "Les tuiles de couvert glissent avec le temps ou après un coup de vent : nous les remettons en place et les fixons.",
+        },
+      ],
+    },
+    services: {
+      title: "Nos prestations à Givors",
+      intro: "À Givors, nous intervenons pour :",
+      items: [
+        {
+          service: "couverture",
+          text: "Réparation de tuiles canal et romanes, reprise de faîtage, rénovation de couverture.",
+        },
+        {
+          service: "zinguerie",
+          text: "Abergements de cheminée, solins, gouttières et descentes.",
+        },
+        {
+          service: "recherche-de-fuite",
+          text: "Recherche de l'origine d'une infiltration, réparation et mise hors d'eau.",
+        },
+        {
+          service: "demoussage",
+          text: "Nettoyage et traitement des tuiles.",
+        },
+        {
+          service: "isolation",
+          text: "Isolation des combles ou isolation de la toiture lors d'une réfection.",
+        },
+      ],
+    },
+    realisations: {
+      title: "Nos chantiers dans le sud lyonnais",
+      intro:
+        "Aucun chantier à Givors n'est encore publié. Voici des interventions comparables réalisées au sud de l'agglomération et dans la vallée du Rhône :",
+      localSlugs: [],
+      nearbyTitle: "À Vienne, Saint-Genis-Laval et Brignais",
+      nearbySlugs: [
+        "refection-faitage-sec-tuiles-canal-vienne",
+        "abergement-cheminee-zinc-saint-genis-laval",
+        "reparation-fuite-cheminee-brignais",
+      ],
+    },
+    processIntro:
+      "À Givors, nous planifions la visite à l'avance pour vous proposer un rendez-vous précis. Pour une fuite active, appelez-nous : nous organisons d'abord la mise hors d'eau.",
+    nearby: {
+      title: "Autour de Givors",
+      intro: "Nous intervenons aussi dans le sud de l'agglomération et la vallée du Rhône :",
+      cities: [
+        { name: "Vienne", slug: "couvreur-vienne" },
+        { name: "Brignais", slug: "couvreur-brignais" },
+        { name: "Saint-Genis-Laval", slug: "couvreur-saint-genis-laval" },
+        { name: "Grigny" },
+        { name: "Chasse-sur-Rhône" },
+      ],
+    },
+    faq: [
+      {
+        question: "Pourquoi mon faîtage se fissure-t-il ?",
+        answer:
+          "Le mortier de scellement se rétracte et se fissure avec les écarts de température et les années. Une reprise à sec, sur closoir ventilé, supprime ce mortier et ne se fissure plus.",
+      },
+      {
+        question: "Peut-on réparer une toiture en tuiles canal sans tout refaire ?",
+        answer:
+          "Oui, si les tuiles et le support sont sains dans l'ensemble. On remet en place ou remplace les tuiles déplacées et on reprend les points faibles comme le faîtage ou les rives.",
+      },
+      {
+        question: "Vous déplacez-vous jusqu'à Givors ?",
+        answer:
+          `Oui, Givors est dans notre rayon d'intervention d'environ 50 km autour de notre siège. Nous planifions la visite à l'avance : appelez le ${BUSINESS.phoneDisplay} pour convenir d'un rendez-vous.`,
+      },
+    ],
+    sectionOrder: ["intro", "issues", "context", "realisations", "services", "faq", "process", "nearby"],
+  },
 ];
 
 /**
@@ -3065,11 +4129,12 @@ export const ZONE_SECTORS: ZoneSector[] = [
       { name: "Genas", slug: "couvreur-genas" },
       { name: "Chassieu", slug: "couvreur-chassieu" },
       { name: "Saint-Priest", slug: "couvreur-saint-priest" },
-      { name: "Vaulx-en-Velin" },
+      { name: "Vaulx-en-Velin", slug: "couvreur-vaulx-en-velin" },
       { name: "Bron", slug: "couvreur-bron" },
       { name: "Jonage", slug: "couvreur-jonage" },
-      { name: "Pusignan" },
-      { name: "Saint-Bonnet-de-Mure" },
+      { name: "Pusignan", slug: "couvreur-pusignan" },
+      { name: "Saint-Bonnet-de-Mure", slug: "couvreur-saint-bonnet-de-mure" },
+      { name: "Saint-Laurent-de-Mure", slug: "couvreur-saint-laurent-de-mure" },
       { name: "Mions", slug: "couvreur-mions" },
       { name: "Corbas", slug: "couvreur-corbas" },
     ],
@@ -3091,7 +4156,11 @@ export const ZONE_SECTORS: ZoneSector[] = [
     key: "nord",
     name: "Val de Saône & Monts d'Or",
     description: "Au nord de Lyon, le long de la Saône et sur les pentes des Monts d'Or.",
-    communes: [{ name: "Fontaines-sur-Saône" }, { name: "Champagne-au-Mont-d'Or" }],
+    communes: [
+      { name: "Limonest", slug: "couvreur-limonest" },
+      { name: "Fontaines-sur-Saône" },
+      { name: "Champagne-au-Mont-d'Or" },
+    ],
   },
   {
     key: "ouest",
@@ -3113,7 +4182,12 @@ export const ZONE_SECTORS: ZoneSector[] = [
     key: "ain",
     name: "Côtière de l'Ain",
     description: "Au nord-est, de l'autre côté du Rhône, dans le département de l'Ain.",
-    communes: [{ name: "Dagneux" }, { name: "Miribel" }, { name: "Beynost" }],
+    communes: [
+      { name: "Miribel", slug: "couvreur-miribel" },
+      { name: "Beynost", slug: "couvreur-beynost" },
+      { name: "Montluel", slug: "couvreur-montluel" },
+      { name: "Dagneux" },
+    ],
   },
   {
     key: "isere",
@@ -3125,5 +4199,12 @@ export const ZONE_SECTORS: ZoneSector[] = [
       { name: "Vienne", slug: "couvreur-vienne" },
       { name: "Saint-Quentin-Fallavier", slug: "couvreur-saint-quentin-fallavier" },
     ],
+  },
+  {
+    key: "sud",
+    name: "Sud lyonnais & vallée du Gier",
+    description:
+      "Au sud de l'agglomération, au confluent du Gier et du Rhône : interventions sur rendez-vous, dans notre rayon d'environ 50 km.",
+    communes: [{ name: "Givors", slug: "couvreur-givors" }, { name: "Grigny" }],
   },
 ];

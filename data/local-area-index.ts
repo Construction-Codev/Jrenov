@@ -29,4 +29,13 @@ export const LOCAL_AREA_INDEX = [
   { slug: "couvreur-ecully", city: "Écully" },
   { slug: "couvreur-oullins", city: "Oullins" },
   { slug: "couvreur-sainte-foy-les-lyon", city: "Sainte-Foy-lès-Lyon" },
+  { slug: "couvreur-vaulx-en-velin", city: "Vaulx-en-Velin" },
+  { slug: "couvreur-pusignan", city: "Pusignan" },
+  { slug: "couvreur-saint-bonnet-de-mure", city: "Saint-Bonnet-de-Mure" },
+  { slug: "couvreur-saint-laurent-de-mure", city: "Saint-Laurent-de-Mure" },
+  { slug: "couvreur-miribel", city: "Miribel" },
+  { slug: "couvreur-beynost", city: "Beynost" },
+  { slug: "couvreur-montluel", city: "Montluel" },
+  { slug: "couvreur-limonest", city: "Limonest" },
+  { slug: "couvreur-givors", city: "Givors" },
 ] as const;
