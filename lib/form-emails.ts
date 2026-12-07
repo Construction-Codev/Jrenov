@@ -48,10 +48,10 @@ const CONFIRMATIONS: Record<ConfirmationKind, { subject: string; label: string; 
     subject: "Jrenov : votre demande de rappel a bien été reçue",
     label: "Rappel demandé",
     title: "Nous vous rappelons très vite",
-    message: "Nous avons bien reçu votre demande de rappel. Notre équipe vous rappellera dès que possible pendant nos horaires d’ouverture, du lundi au samedi, de 8h à 19h.",
+    message: "Nous avons bien reçu votre demande de rappel. Notre équipe vous rappellera dès que possible : nous sommes joignables 7j/7, 24h/24.",
     steps: [
       { title: "Demande transmise", text: "Votre demande de rappel est arrivée directement chez Jason." },
-      { title: "Appel", text: "Nous vous rappelons dès que possible, du lundi au samedi, de 8h à 19h." },
+      { title: "Appel", text: "Nous vous rappelons dès que possible, 7j/7, 24h/24." },
     ],
   },
 };
