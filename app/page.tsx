@@ -48,6 +48,10 @@ export default function Home() {
       <div className="flex flex-col min-h-screen bg-slate-50">
         {/* 1. Hero Banner */}
         <HeroBanner />
+
+        {/* 1 bis. Avis clients Google, juste sous la bannière */}
+        <GoogleReviews tone="slate" />
+
         <CallbackHomeSection />
 
         {/* 2. Bandes d'engagements & réassurance */}
@@ -116,9 +120,6 @@ export default function Home() {
             })}
           </div>
         </section>
-
-        {/* 3 bis. Avis clients Google */}
-        <GoogleReviews tone="slate" />
 
         {/* 4. Présentation de l'entreprise & zone d'intervention */}
         <section className="bg-white border-y border-slate-200 py-20 px-4 sm:px-6 lg:px-8">
