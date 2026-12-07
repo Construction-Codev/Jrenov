@@ -36,6 +36,8 @@ const ENGAGEMENTS: EngagementItem[] = [
   { icon: MapPin, title: "Basé à Décines-Charpieu", desc: "Lyon, métropole & ~50 km" },
 ];
 
+const INLINE_LINK = "text-amber-700 hover:text-amber-800 font-semibold underline decoration-amber-300 underline-offset-2";
+
 // Les 3 chantiers les plus récents (dates issues de data/realisations.json)
 const latestRealisations = [...realisations]
   .sort((a, b) => (frenchDateToIso(b.date) ?? "").localeCompare(frenchDateToIso(a.date) ?? ""))
@@ -124,23 +126,69 @@ export default function Home() {
                 Qui sommes-nous ?
               </span>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900">
-                Jrenov, entreprise de couverture implantée à Décines-Charpieu
+                Votre couvreur zingueur à Lyon et dans toute la région lyonnaise
               </h2>
               <p>
-                Jrenov est une entreprise individuelle de couverture créée en 2018 par Jason Robba. Son siège est
-                installé au {BUSINESS.address.streetAddress}, à {BUSINESS.address.addressLocality}, au cœur de
-                l&apos;Est lyonnais.
+                Jrenov est une entreprise artisanale de <strong>couverture et de zinguerie</strong> au service des
+                particuliers et des professionnels depuis 2018. Implantés dans l&apos;Est lyonnais, nous intervenons
+                rapidement à <strong>Lyon, dans toute la métropole et dans la région lyonnaise</strong>, jusqu&apos;au
+                Nord-Isère et à la Côtière de l&apos;Ain.
               </p>
               <p>
-                Nous réalisons la rénovation et la réparation de couvertures (tuiles, ardoises, bac acier), les
-                travaux de zinguerie, l&apos;isolation de toiture ainsi que le nettoyage et le démoussage. Les
-                urgences, comme une fuite après un orage, sont prises en charge 7j/7.
+                Nos couvreurs prennent en charge la{" "}
+                <Link href="/services/couverture" className={INLINE_LINK}>
+                  rénovation et la réparation de toiture
+                </Link>{" "}
+                (tuiles, ardoises, bac acier), la{" "}
+                <Link href="/services/zinguerie" className={INLINE_LINK}>
+                  zinguerie et les gouttières
+                </Link>
+                , l&apos;
+                <Link href="/services/isolation" className={INLINE_LINK}>
+                  isolation de toiture
+                </Link>
+                , le{" "}
+                <Link href="/services/demoussage" className={INLINE_LINK}>
+                  nettoyage et le démoussage
+                </Link>
+                , la{" "}
+                <Link href="/services/recherche-de-fuite" className={INLINE_LINK}>
+                  recherche de fuite
+                </Link>{" "}
+                et la pose de{" "}
+                <Link href="/services/fenetres-de-toit" className={INLINE_LINK}>
+                  fenêtres de toit
+                </Link>
+                . En cas d&apos;urgence, comme une fuite après un orage ou des tuiles envolées, nous intervenons
+                24h/24 et 7j/7 pour mettre votre toiture hors d&apos;eau.
               </p>
               <p>
-                Depuis Décines-Charpieu, nous intervenons dans les communes voisines, à Lyon et dans l&apos;ensemble
-                de la métropole, ainsi que dans un rayon d&apos;environ 50 km.
+                Nous nous déplaçons à <strong>Lyon et Villeurbanne</strong>, dans l&apos;Est lyonnais (Décines-Charpieu,
+                Meyzieu, Vaulx-en-Velin, Bron, Genas, Chassieu, Saint-Priest, Jonage, Pusignan, Saint-Bonnet-de-Mure,
+                Saint-Laurent-de-Mure, Mions, Corbas), au nord (Caluire-et-Cuire, Rillieux-la-Pape), dans l&apos;Ouest
+                lyonnais (Tassin-la-Demi-Lune, Écully, Dardilly, Limonest, Francheville, Sainte-Foy-lès-Lyon), au sud
+                (Vénissieux, Oullins, Saint-Genis-Laval, Brignais, Givors), dans le Nord-Isère (Vienne, Bourgoin-Jallieu,
+                Saint-Quentin-Fallavier) et dans l&apos;Ain (Beynost, Miribel, Montluel).
               </p>
-              <div className="flex flex-wrap gap-x-6 gap-y-2 pt-2">
+              <p className="font-semibold text-slate-900">
+                Devis gratuit et sans engagement sous 24h : décrivez votre projet en ligne ou appelez-nous directement.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3 pt-1">
+                <Link
+                  href="/devis"
+                  className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold px-6 py-3.5 rounded-xl text-center inline-flex items-center justify-center gap-2 transition"
+                >
+                  Demander un devis gratuit <ArrowRight className="w-4 h-4" />
+                </Link>
+                <a
+                  href={PHONE_HREF}
+                  className="bg-slate-900 hover:bg-slate-800 text-white font-extrabold px-6 py-3.5 rounded-xl text-center inline-flex items-center justify-center gap-2 transition"
+                >
+                  <Phone className="w-4 h-4 text-amber-400" />
+                  {BUSINESS.phoneDisplay}
+                </a>
+              </div>
+              <div className="flex flex-wrap gap-x-6 gap-y-2 pt-1">
                 <Link
                   href="/zones-intervention"
                   className="text-amber-600 hover:text-amber-700 font-bold inline-flex items-center gap-1 transition"
