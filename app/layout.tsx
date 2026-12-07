@@ -91,7 +91,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <GoogleTag />
           {/* Bas d'écran : bandeau cookies (si besoin) au-dessus de la barre d'appel mobile, sans chevauchement */}
           <div className="sticky bottom-0 z-40 shadow-[0_-4px_12px_rgba(15,23,42,0.12)]">
-            <ConsentBanner />
+            {/* Bandeau posé au-dessus de la barre, hors du flux (enveloppe sans boîte) : son apparition après chargement ne décale plus la barre d'appel (CLS) */}
+            <div className="contents [&>*]:absolute [&>*]:inset-x-0 [&>*]:bottom-full [&>*]:shadow-[0_-4px_12px_rgba(15,23,42,0.12)]">
+              <ConsentBanner />
+            </div>
             <MobileCallBar />
           </div>
           <Analytics />

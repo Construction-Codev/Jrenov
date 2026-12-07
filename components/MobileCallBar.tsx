@@ -27,15 +27,19 @@ export default function MobileCallBar() {
         <a
           href={PHONE_HREF}
           aria-label={`Appeler Jrenov au ${BUSINESS.phoneDisplay}`}
-          className="flex items-center justify-center gap-2 h-12 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-base transition focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
+          className="flex min-w-0 items-center justify-center gap-2 h-12 px-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-base transition focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
         >
           <Phone className="w-5 h-5" aria-hidden="true" />
-          <span>Appeler · {BUSINESS.phoneDisplay}</span>
+          {/* Toujours sur une ligne : « Appeler · » n'est retiré que sur les écrans trop étroits pour le numéro complet */}
+          <span className="whitespace-nowrap">
+            <span className="max-[399px]:hidden">Appeler · </span>
+            {BUSINESS.phoneDisplay}
+          </span>
         </a>
         <button
           type="button"
           onClick={() => setDialogOpen(true)}
-          className="flex items-center justify-center gap-1.5 h-12 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          className="flex items-center justify-center gap-1.5 h-12 px-3 rounded-xl bg-slate-900 whitespace-nowrap hover:bg-slate-800 text-white font-bold text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
         >
           <PhoneCall className="w-4 h-4" aria-hidden="true" />
           <span>Rappel 24h/24</span>
