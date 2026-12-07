@@ -250,7 +250,7 @@ export default function ContactPage() {
                   <Clock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                   <div>
                     <span className="font-semibold text-slate-900 block">Horaires d&apos;ouverture :</span>
-                    <span>Du Lundi au Samedi : 8h00 - 19h00</span> <br />
+                    <span>7j/7, 24h/24, week-ends et jours fériés compris</span> <br />
                     <span className="text-amber-600 font-semibold">Service d&apos;urgence fuite 7j/7</span>
                   </div>
                 </div>

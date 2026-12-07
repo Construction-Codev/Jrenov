@@ -173,7 +173,7 @@ export const LOCAL_AREAS: LocalArea[] = [
       {
         question: "Où se trouve Jrenov à Décines-Charpieu ?",
         answer:
-          `Le siège de l'entreprise est situé au 48 Ancien Chemin des Marais, 69150 Décines-Charpieu. Nous sommes joignables du lundi au samedi de 8h00 à 19h00 au ${BUSINESS.phoneDisplay}, et un service d'urgence fuite est assuré 7j/7.`,
+          `Le siège de l'entreprise est situé au 48 Ancien Chemin des Marais, 69150 Décines-Charpieu. Nous sommes joignables 7j/7, 24h/24 au ${BUSINESS.phoneDisplay}, y compris pour les urgences fuite.`,
       },
       {
         question: "Peut-on remplacer une fenêtre de toit sans refaire les finitions intérieures ?",
@@ -1026,7 +1026,7 @@ export const LOCAL_AREAS: LocalArea[] = [
       {
         question: "Venez-vous de loin pour un chantier caluirard ?",
         answer:
-          `Notre siège se trouve à Décines-Charpieu, de l'autre côté du Rhône. Pour une visite ou un devis gratuit, appelez le ${BUSINESS.phoneDisplay} du lundi au samedi.`,
+          `Notre siège se trouve à Décines-Charpieu, de l'autre côté du Rhône. Pour une visite ou un devis gratuit, appelez le ${BUSINESS.phoneDisplay}, 7j/7 et 24h/24.`,
       },
     ],
     sectionOrder: ["intro", "context", "realisations", "services", "issues", "faq", "process", "nearby"],
@@ -1263,7 +1263,7 @@ export const LOCAL_AREAS: LocalArea[] = [
       {
         question: "À quelle distance de Jonage se trouve votre entreprise ?",
         answer:
-          `Notre siège est au 48 Ancien Chemin des Marais à Décines-Charpieu, à quelques minutes de Jonage par Meyzieu. Nous sommes joignables au ${BUSINESS.phoneDisplay} du lundi au samedi, de 8h à 19h.`,
+          `Notre siège est au 48 Ancien Chemin des Marais à Décines-Charpieu, à quelques minutes de Jonage par Meyzieu. Nous sommes joignables au ${BUSINESS.phoneDisplay}, 7j/7 et 24h/24.`,
       },
       {
         question: "Pourquoi remplacer un faîtage scellé par une pose à sec ?",

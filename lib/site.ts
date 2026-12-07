@@ -27,11 +27,12 @@ export const BUSINESS = {
     addressLocality: "Décines-Charpieu",
     addressCountry: "FR",
   },
-  // Horaires affichés sur la page contact
+  // Joignable 7j/7, 24h/24 (comme la fiche Google). Format schema.org « ouvert 24h/24 » :
+  // tous les jours, de 00:00 à 23:59.
   openingHours: {
-    days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-    opens: "08:00",
-    closes: "19:00",
+    days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    opens: "00:00",
+    closes: "23:59",
   },
   sameAs: [
     "https://www.facebook.com/profile.php?id=61593675344403",

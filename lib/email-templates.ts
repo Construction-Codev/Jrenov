@@ -229,7 +229,7 @@ export const FOOTER_NOTICE: Record<Audience, string> = {
 };
 
 const ADDRESS = `${BUSINESS.address.streetAddress}, ${BUSINESS.address.postalCode} ${BUSINESS.address.addressLocality}`;
-const HOURS = "Du lundi au samedi, de 8h à 19h";
+const HOURS = "Joignable 7j/7, 24h/24";
 
 function footer(ctx: EmailContext, audience: Audience): Safe {
   const small = `font-family:${FONT};font-size:13px;line-height:21px;color:${C.onDarkMuted}`;
