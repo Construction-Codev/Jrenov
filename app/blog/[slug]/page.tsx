@@ -10,6 +10,8 @@ import JsonLd from "@/components/JsonLd";
 import { blogPostingJsonLd } from "@/lib/structured-data";
 import { Calendar, Clock, ArrowLeft, User } from "lucide-react";
 import { remotePost } from "@/lib/codev-os";
+import { RealisationCompactCard } from "@/components/RealisationCard";
+import { realisationsForArticle } from "@/lib/realisation-index";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -53,6 +55,7 @@ export default async function BlogPostPage({ params }: Props) {
 
   if (!post) notFound();
   const adminPost = "source" in post ? post : null;
+  const relatedProjects = adminPost ? [] : realisationsForArticle(post.slug, 3);
 
   return (
     <article className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
@@ -90,6 +93,22 @@ export default async function BlogPostPage({ params }: Props) {
               // eslint-disable-next-line @next/next/no-img-element -- photo de chantier ajoutée depuis l'espace admin
               <img key={photo.url} src={photo.url} alt={photo.alt} loading="lazy" className="aspect-[4/3] w-full rounded-xl object-cover" />
             ))}
+          </section>
+        )}
+
+        {relatedProjects.length > 0 && (
+          <section aria-labelledby="chantiers-titre" className="space-y-4 border-t border-slate-200 pt-6">
+            <div className="space-y-1">
+              <h2 id="chantiers-titre" className="text-lg font-bold text-slate-900">Exemples de chantiers réalisés</h2>
+              <p className="text-sm text-slate-600">
+                Des interventions que nous avons menées dans la région lyonnaise, en lien avec ce sujet.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {relatedProjects.map((item) => (
+                <RealisationCompactCard key={item.slug} item={item} />
+              ))}
+            </div>
           </section>
         )}
 

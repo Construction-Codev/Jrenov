@@ -22,4 +22,13 @@ export const PROJECT_TITLES: Record<string, string> = {
   "remplacement-velux-ancien-decines": "Fenêtres de toit à Décines-Charpieu",
   "refection-solins-etancheite-lyon-5": "Réfection de solins à Lyon 5e",
   "renovation-toiture-garages-corbas": "Toiture de garage en bac acier à Corbas",
+  "demoussage-hydrofuge-tuiles-jonage": "Démoussage et hydrofuge à Jonage",
+  "habillage-alu-rives-gouttieres-dardilly": "Habillage alu et gouttières à Dardilly",
+  "refection-faitage-sec-tuiles-canal-vienne": "Faîtage à sec sur tuiles canal à Vienne",
+  "ecran-isolant-sous-toiture-bourgoin-jallieu": "Écran isolant sous toiture à Bourgoin-Jallieu",
+  "abergement-cheminee-zinc-saint-genis-laval": "Abergement de cheminée zinc à Saint-Genis-Laval",
+  "faitage-closoir-ventile-rillieux-la-pape": "Faîtage ventilé à Rillieux-la-Pape",
+  "nettoyage-toiture-fenetre-de-toit-bron": "Nettoyage de toiture à Bron",
+  "rives-alu-nettoyage-toiture-mions": "Rives alu et nettoyage de toiture à Mions",
+  "traitement-toiture-saint-quentin-fallavier": "Traitement de toiture à Saint-Quentin-Fallavier",
 };

@@ -7,9 +7,16 @@ import { realisations, getRealisation, communeName } from "@/lib/content";
 import { projectMetadata } from "@/lib/project-seo";
 import JsonLd from "@/components/JsonLd";
 import { realisationJsonLd } from "@/lib/structured-data";
-import { MapPin, Calendar, Clock, ShieldCheck, ArrowLeft, ArrowRight, Phone } from "lucide-react";
+import { MapPin, Calendar, Clock, ShieldCheck, ArrowLeft, ArrowRight, Phone, BookOpen } from "lucide-react";
 import { servicesForRealisation, showsDecennialBadge } from "@/lib/service-content";
 import { localAreaForCity } from "@/lib/local-areas";
+import { RealisationCompactCard } from "@/components/RealisationCard";
+import {
+  articlesForRealisation,
+  nearbyRealisations,
+  sectorForCommune,
+  similarRealisations,
+} from "@/lib/realisation-index";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -39,10 +46,11 @@ export default async function RealisationDetailPage({ params }: Props) {
   const services = servicesForRealisation(project);
   const localArea = localAreaForCity(project.city);
 
-  // Filtrage de 2 projets similaires dans la même catégorie pour le maillage interne
-  const relatedProjects = realisations
-    .filter((p) => p.category === project.category && p.slug !== project.slug)
-    .slice(0, 2);
+  // Maillage interne : chantiers du même secteur, puis de la même prestation, puis conseils du blog.
+  const sector = sectorForCommune(communeName(project.city));
+  const nearbyProjects = nearbyRealisations(project, 3);
+  const similarProjects = similarRealisations(project, nearbyProjects.map((item) => item.slug), 3);
+  const relatedArticles = articlesForRealisation(project, 2);
 
   return (
     <article className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
@@ -192,30 +200,61 @@ export default async function RealisationDetailPage({ params }: Props) {
 
         </div>
 
-        {/* Section Réalisations Similaires (SEO & Maillage Interne) */}
-        {relatedProjects.length > 0 && (
-          <div className="space-y-4 pt-4">
-            <h2 className="text-lg font-bold text-slate-900">
-              Autres réalisations en {project.category}
+        {/* Autres chantiers du secteur (SEO local & maillage interne) */}
+        {nearbyProjects.length > 0 && sector && (
+          <section className="space-y-4 pt-4" aria-labelledby="secteur-titre">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <h2 id="secteur-titre" className="text-lg font-bold text-slate-900">
+                Autres chantiers : {sector.name}
+              </h2>
+              <Link href={`/realisations#secteur-${sector.key}`} className="text-xs font-bold text-amber-700 hover:text-amber-800 inline-flex items-center gap-1">
+                Tous les chantiers du secteur <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {nearbyProjects.map((item) => (
+                <RealisationCompactCard key={item.slug} item={item} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Même prestation ailleurs */}
+        {similarProjects.length > 0 && (
+          <section className="space-y-4 pt-4" aria-labelledby="similaires-titre">
+            <h2 id="similaires-titre" className="text-lg font-bold text-slate-900">
+              Chantiers similaires : {project.category}
             </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {similarProjects.map((item) => (
+                <RealisationCompactCard key={item.slug} item={item} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Conseils du blog liés à la prestation */}
+        {relatedArticles.length > 0 && (
+          <section className="space-y-4 pt-4" aria-labelledby="conseils-titre">
+            <h2 id="conseils-titre" className="text-lg font-bold text-slate-900">Nos conseils sur le sujet</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {relatedProjects.map((item) => (
+              {relatedArticles.map((post) => (
                 <Link
-                  key={item.slug}
-                  href={`/realisations/${item.slug}`}
+                  key={post.slug}
+                  href={`/blog/${post.slug}`}
                   className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-amber-400 transition-all group space-y-2"
                 >
-                  <span className="text-xs text-amber-700 font-bold block">{item.city}</span>
-                  <h3 className="font-bold text-slate-900 text-sm group-hover:text-amber-700 transition-colors line-clamp-1">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs text-slate-500 line-clamp-2">
-                    {item.summary}
-                  </p>
+                  <span className="text-xs text-amber-700 font-bold flex items-center gap-1">
+                    <BookOpen className="w-3.5 h-3.5" /> Blog · {post.readTime}
+                  </span>
+                  <span className="block font-bold text-slate-900 text-sm group-hover:text-amber-700 transition-colors">
+                    {post.title}
+                  </span>
+                  <span className="block text-xs text-slate-500 line-clamp-2">{post.excerpt}</span>
                 </Link>
               ))}
             </div>
-          </div>
+          </section>
         )}
 
       </div>
