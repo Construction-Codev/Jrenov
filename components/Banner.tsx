@@ -112,7 +112,8 @@ export default function HeroBanner() {
           src={POSTER}
           alt=""
           fill
-          priority
+          preload
+          fetchPriority="high"
           sizes="100vw"
           className="absolute inset-0 object-cover"
           aria-hidden="true"

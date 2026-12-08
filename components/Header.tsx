@@ -30,12 +30,14 @@ export default function Header() {
   return (
     <header className="w-full sticky top-0 z-50 bg-white shadow-md">
       {/* Topbar d'information */}
-      <div className="bg-slate-900 text-slate-300 text-xs py-2 px-4 border-b border-slate-800">
-        <div className="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
-          <div className="flex items-center gap-4 flex-wrap">
-            <span className="flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-amber-500" />
-              Décines-Charpieu · Lyon & métropole
+      {/* Sur mobile : une seule ligne, pour laisser le contenu de la page d'arrivée visible sous l'en-tête fixe */}
+      <div className="bg-slate-900 text-slate-300 text-[11px] sm:text-xs py-1.5 sm:py-2 px-4 border-b border-slate-800">
+        <div className="max-w-7xl mx-auto flex flex-nowrap sm:flex-wrap justify-between items-center gap-2 whitespace-nowrap">
+          <div className="flex items-center gap-4 min-w-0">
+            <span className="flex items-center gap-1.5 min-w-0">
+              <MapPin className="w-3.5 h-3.5 shrink-0 text-amber-500" />
+              <span className="sm:hidden">Lyon & métropole</span>
+              <span className="hidden sm:inline">Décines-Charpieu · Lyon & métropole</span>
             </span>
             <span className="hidden sm:flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-amber-500" />
@@ -43,7 +45,7 @@ export default function Header() {
             </span>
           </div>
           <div className="flex items-center gap-1.5 text-amber-400 font-medium">
-            <ShieldCheck className="w-4 h-4" />
+            <ShieldCheck className="w-4 h-4 shrink-0" />
             Garantie Décennale
           </div>
         </div>
@@ -51,9 +53,9 @@ export default function Header() {
 
       {/* Barre de navigation principale */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-20">
+        <div className="flex justify-between items-center h-16 md:h-20">
           <Link href="/" className="flex items-center gap-2">
-            <div className="relative w-16 h-16 flex items-center justify-center">
+            <div className="relative w-12 h-12 md:w-16 md:h-16 flex items-center justify-center">
               <Image
                 src="/logo-512.png"
                 alt="Logo Jrenov"
@@ -167,9 +169,9 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Menu Mobile */}
+      {/* Menu Mobile : le header est fixe, le menu défile dans sa propre zone pour que « Appeler » et « Devis » restent atteignables */}
       {isOpen && (
-        <div className="lg:hidden bg-slate-50 border-t border-slate-200 px-4 pt-2 pb-6 space-y-3">
+        <div className="lg:hidden bg-slate-50 border-t border-slate-200 px-4 pt-2 pb-6 space-y-3 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain">
           <Link
             href="/"
             onClick={() => setIsOpen(false)}
