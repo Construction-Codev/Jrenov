@@ -1,6 +1,6 @@
 import { LOCAL_AREAS, ZONE_SECTORS, type LocalArea } from "@/data/local-areas";
 import { LOCAL_AREA_INDEX } from "@/data/local-area-index";
-import { realisations, getRealisation, communeName, type Realisation } from "@/lib/content";
+import { realisations, getRealisation, communeName, posts, type Realisation } from "@/lib/content";
 
 export { LOCAL_AREAS, ZONE_SECTORS };
 export type { LocalArea };
@@ -31,6 +31,7 @@ function requireRealisation(slug: string, context: string): Realisation {
  * - chaque réalisation « locale » se situe bien dans la commune de la page ;
  * - chaque réalisation citée existe dans data/realisations.json ;
  * - les liens vers des pages locales visent des pages publiées ;
+ * - les articles de blog cités (guides) existent dans data/post.json ;
  * - slugs, titles, descriptions et H1 sont uniques.
  */
 export function validateLocalAreas(): void {
@@ -50,6 +51,14 @@ export function validateLocalAreas(): void {
       if (communeName(item.city) === area.city) {
         throw new Error(`[local-areas] « ${slug} » est locale, pas voisine (${area.slug})`);
       }
+    }
+    for (const slug of area.guides?.slugs ?? []) {
+      if (!posts.some((post) => post.slug === slug)) {
+        throw new Error(`[local-areas] Article de blog introuvable : ${slug} (${area.slug})`);
+      }
+    }
+    if (area.sectionOrder.includes("guides") !== Boolean(area.guides)) {
+      throw new Error(`[local-areas] Section « guides » et données guides incohérentes (${area.slug})`);
     }
     for (const city of area.nearby.cities) {
       if (city.slug && !slugs.has(city.slug)) {
