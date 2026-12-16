@@ -37,7 +37,12 @@ export default function Header() {
             <span className="flex items-center gap-1.5 min-w-0">
               <MapPin className="w-3.5 h-3.5 shrink-0 text-amber-500" />
               <span className="sm:hidden">Lyon & métropole</span>
-              <span className="hidden sm:inline">Décines-Charpieu · Lyon & métropole</span>
+              <span className="hidden sm:inline">
+                <Link href="/couvreur-decines-charpieu" className="hover:text-amber-400 transition">
+                  Couvreur à Décines-Charpieu
+                </Link>
+                {" · Lyon & métropole"}
+              </span>
             </span>
             <span className="hidden sm:flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-amber-500" />

@@ -9,23 +9,24 @@ export const LOCAL_GUIDANCE: Record<string, {
   link: string;
 }> = {
   "couvreur-decines-charpieu": {
-    title: "Préparer le remplacement d’une fenêtre de toit à Décines",
+    title: "Réparation ou rénovation de toiture à Décines-Charpieu : préparer votre demande",
     paragraphs: [
-      "Une entrée d’eau près d’une fenêtre de toit peut venir de son raccord à la couverture, de ses joints ou de la fenêtre elle-même. Avant de choisir un remplacement, le diagnostic distingue ces causes et vérifie l’état des tuiles autour de l’ouverture.",
-      "Pour votre demande à Décines-Charpieu, précisez si vous souhaitez conserver les dimensions de l’ouverture ou modifier l’apport de lumière. Une photo prise depuis la pièce et la référence de la fenêtre, si elle est accessible sans risque, aident à préparer l’échange. Les finitions intérieures à reprendre sont à préciser dans le devis.",
+      "Une tuile déplacée, une tache au plafond ou un toit couvert de mousse n’appellent pas les mêmes travaux. Avant de chiffrer quoi que ce soit, la visite sert à distinguer une réparation ciblée (quelques tuiles, un faîtage, un raccord de cheminée ou de fenêtre de toit) d’une rénovation de la couverture.",
+      "Pour une demande à Décines-Charpieu, indiquez depuis quand le problème apparaît, s’il se manifeste seulement par forte pluie ou par grand vent, et l’âge approximatif de la toiture si vous le connaissez. Des photos prises depuis le sol ou depuis les combles, sans monter sur le toit, aident à préparer la visite.",
     ],
-    checklist: ["Nombre de fenêtres concernées et pièces desservies", "Traces d’eau, difficulté d’ouverture ou inconfort constaté", "Photos intérieures et référence du modèle si disponible"],
-    service: "fenetres-de-toit",
-    link: "Comprendre la pose et le remplacement de fenêtres de toit",
+    checklist: ["Nature du problème : fuite, tuiles déplacées, mousse, gouttière, fenêtre de toit", "Pièce ou partie du toit concernée et fréquence du problème", "Photos depuis le sol ou les combles, sans prendre de risque"],
+    service: "couverture",
+    link: "Voir nos travaux de couverture et de réparation de toiture",
   },
   "couvreur-meyzieu": {
-    title: "À Meyzieu, distinguer un débordement de gouttière d’une fuite du toit",
+    title: "À Meyzieu, savoir si votre toit a besoin d’un entretien ou d’une réparation",
     paragraphs: [
-      "Une coulure sur la façade ne suffit pas à identifier l’origine du problème. Des feuilles dans la gouttière, une jonction ouverte, une descente obstruée ou une rive dégradée appellent des réparations différentes. Indiquez si l’eau déborde uniquement lors de fortes pluies ou également pendant une pluie ordinaire.",
-      "Un projet de reprise des bandeaux peut être étudié avec l’évacuation des eaux pluviales. Le devis doit alors distinguer l’état des supports, leur éventuel remplacement, l’habillage et les gouttières. Recouvrir un bois abîmé ne corrige pas sa cause de dégradation.",
+      "Un toit moussu, une coulure sur la façade ou une trace d’humidité dans les combles ne signifient pas forcément qu’il faut refaire la couverture. Un nettoyage avec traitement, le remplacement de quelques tuiles ou la reprise d’une gouttière suffisent souvent, à condition d’avoir identifié la cause.",
+      "Pour votre demande à Meyzieu, précisez si l’eau apparaît à chaque pluie ou seulement lors des fortes averses, et à quel endroit : plafond, mur, façade sous une gouttière, bas de toit. Signalez aussi l’état apparent des rives et des bandeaux, souvent en cause sur les maisons individuelles.",
     ],
-    checklist: ["Endroit de la coulure observé depuis le sol", "Débordement ponctuel ou fuite régulière", "État apparent des bandeaux et des descentes"],
-    service: "zinguerie", link: "Voir les réparations de gouttières et de zinguerie",
+    checklist: ["Endroit où l’eau ou la dégradation est visible", "Fuite régulière, ponctuelle ou simple encrassement", "État apparent des tuiles, des rives et des gouttières"],
+    service: "couverture",
+    link: "Voir nos réparations et rénovations de toiture",
   },
   "couvreur-villeurbanne": {
     title: "Organiser une rénovation de toiture à Villeurbanne",
