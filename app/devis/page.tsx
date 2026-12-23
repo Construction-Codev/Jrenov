@@ -8,6 +8,7 @@ import { FormGuardFields, useFormGuard } from "@/components/forms/FormGuard";
 import { CallbackDialog } from "@/components/CallbackRequest";
 import { CheckCircle2, Phone, ShieldCheck, Building2 } from "lucide-react";
 import { BUSINESS, PHONE_HREF } from "@/lib/site";
+import { QUOTE_WORKS, QUOTE_WORK_LABELS } from "@/lib/form-security/validation";
 
 export default function DevisPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -20,6 +21,8 @@ export default function DevisPage() {
     nom: "",
     telephone: "",
     email: "",
+    ville: "",
+    travaux: "",
     message: "",
   });
 
@@ -187,6 +190,42 @@ export default function DevisPage() {
                   onChange={(e) => setFormData((p) => ({ ...p, email: e.target.value }))}
                   className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/50 text-sm"
                 />
+              </div>
+
+              <div className="grid gap-6 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="travaux" className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                    Type de travaux
+                  </label>
+                  <select
+                    id="travaux"
+                    name="travaux"
+                    value={formData.travaux}
+                    onChange={(e) => setFormData((p) => ({ ...p, travaux: e.target.value }))}
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/50 text-sm"
+                  >
+                    <option value="">Choisir (facultatif)</option>
+                    {QUOTE_WORKS.map((work) => (
+                      <option key={work} value={work}>{QUOTE_WORK_LABELS[work]}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="ville" className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                    Commune du chantier
+                  </label>
+                  <input
+                    type="text"
+                    id="ville"
+                    name="ville"
+                    autoComplete="address-level2"
+                    maxLength={100}
+                    placeholder="Meyzieu, Villeurbanne…"
+                    value={formData.ville}
+                    onChange={(e) => setFormData((p) => ({ ...p, ville: e.target.value }))}
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/50 text-sm"
+                  />
+                </div>
               </div>
 
               <div>

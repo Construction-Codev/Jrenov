@@ -30,6 +30,8 @@ const QUOTE: QuoteData = {
   nom: "Julien Durand",
   telephone: "07 00 00 00 00",
   email: "julien.durand@example.org",
+  ville: "Meyzieu",
+  travaux: "zinguerie",
   message: "Bonjour,\n\nJe souhaite un devis pour le remplacement des gouttières d'une maison de 120 m² à Meyzieu.\nDisponible en semaine après 17h.",
 };
 

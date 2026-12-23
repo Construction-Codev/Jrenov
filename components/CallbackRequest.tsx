@@ -13,7 +13,14 @@ function CallbackHeading() {
   return <>JRENOV vous rappelle 24 h/24, 7 j/7</>;
 }
 
-export function CallbackRequestForm() {
+/** Types de travaux du formulaire de rappel rapide (facultatif, recopié dans le message). */
+const CALLBACK_WORKS = ["Fuite ou urgence", "Réparation de toiture", "Rénovation de toiture", "Zinguerie, gouttières", "Nettoyage, démoussage", "Isolation", "Fenêtre de toit", "Autre"] as const;
+
+/**
+ * Formulaire de rappel. `city` : commune de la page (transmise avec la demande) ;
+ * `askProject` : ajoute le type de travaux (facultatif) pour qualifier la demande sans l'alourdir.
+ */
+export function CallbackRequestForm({ city, askProject = false }: { city?: string; askProject?: boolean } = {}) {
   const id = useId();
   const guard = useFormGuard();
   const [sending, setSending] = useState(false);
@@ -25,6 +32,11 @@ export function CallbackRequestForm() {
     if (sending || submitted) return;
     const form = event.currentTarget;
     const values = new FormData(form);
+    const work = String(values.get("travaux") ?? "");
+    const details = [
+      work && (CALLBACK_WORKS as readonly string[]).includes(work) ? `Travaux : ${work}.` : "",
+      city ? `Commune : ${city}.` : "",
+    ].filter(Boolean).join(" ");
     setSending(true);
     setError(null);
     try {
@@ -35,9 +47,9 @@ export function CallbackRequestForm() {
           nom: values.get("nom"),
           telephone: values.get("telephone"),
           email: values.get("email") || "",
-          ville: "",
+          ville: city ?? "",
           sujet: "rappel",
-          message: "Demande de rappel 24 h/24, 7 j/7 depuis le site JRENOV. Merci de recontacter ce prospect dès que possible.",
+          message: `Demande de rappel 24 h/24, 7 j/7 depuis le site JRENOV. Merci de recontacter ce prospect dès que possible.${details ? ` ${details}` : ""}`,
           ...(await guard.getGuardPayload(form)),
           attribution: attributionPayload(),
         }),
@@ -81,6 +93,14 @@ export function CallbackRequestForm() {
       <input id={id + "-telephone"} name="telephone" type="tel" required maxLength={25} autoComplete="tel" inputMode="tel"
         placeholder="06 12 34 56 78" className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-950 focus:outline-none focus:ring-2 focus:ring-amber-500" />
     </div>
+    {askProject && <div>
+      <label htmlFor={id + "-travaux"} className="mb-1 block text-sm font-semibold text-slate-800">Type de travaux (facultatif)</label>
+      <select id={id + "-travaux"} name="travaux" defaultValue=""
+        className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-950 focus:outline-none focus:ring-2 focus:ring-amber-500">
+        <option value="">Choisir</option>
+        {CALLBACK_WORKS.map((work) => <option key={work} value={work}>{work}</option>)}
+      </select>
+    </div>}
     <div>
       <label htmlFor={id + "-email"} className="mb-1 block text-sm font-semibold text-slate-800">Votre email (facultatif)</label>
       <input id={id + "-email"} name="email" type="email" maxLength={254} autoComplete="email"
@@ -114,7 +134,7 @@ export function CallbackHomeSection() {
 }
 
 /** Réponse rapide sur les pages services sans détour par le formulaire détaillé. */
-export function CallbackServiceSection({ title, description }: { title: string; description: string }) {
+export function CallbackServiceSection({ title, description, city, askProject = false }: { title: string; description: string; city?: string; askProject?: boolean }) {
   return (
     <section aria-label="Demande de rappel" className="border-b border-slate-200 bg-amber-50 px-4 py-8 sm:px-6">
       <div className="mx-auto grid max-w-5xl items-center gap-6 md:grid-cols-2">
@@ -125,7 +145,7 @@ export function CallbackServiceSection({ title, description }: { title: string; 
           <p className="text-sm text-slate-600">Rappel disponible 24 h/24, 7 j/7. Votre nom et votre numéro suffisent.</p>
         </div>
         <div className="rounded-2xl border border-amber-200 bg-white p-5 shadow-sm">
-          <CallbackRequestForm />
+          <CallbackRequestForm city={city} askProject={askProject} />
         </div>
       </div>
     </section>

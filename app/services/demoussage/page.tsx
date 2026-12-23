@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { pageMetadata, BUSINESS, PHONE_HREF } from "@/lib/site";
 import { getService } from "@/lib/services";
 import { serviceJsonLd } from "@/lib/structured-data";
+import { CallbackServiceSection } from "@/components/CallbackRequest";
 import JsonLd from "@/components/JsonLd";
 import ServiceSilo from "@/components/ServiceSilo";
 import ServiceFaq, { type FaqItem } from "@/components/ServiceFaq";
@@ -133,6 +134,12 @@ export default function DemoussagePage() {
           </div>
         </div>
       </section>
+
+      <CallbackServiceSection
+        title="Toit couvert de mousse ?"
+        description="Démoussage, nettoyage ou traitement hydrofuge : laissez votre nom et votre téléphone. Un couvreur JRENOV vous recontacte pour en parler."
+        askProject
+      />
 
       {/* 2. Pourquoi démousser ? */}
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">

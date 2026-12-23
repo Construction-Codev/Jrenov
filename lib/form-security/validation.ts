@@ -123,10 +123,26 @@ export function validateContact(raw: unknown): ValidationResult<ContactData> {
 
 // ─── Formulaire devis ───────────────────────────────────────────────────────
 
+/** Types de travaux proposés dans le formulaire de devis (facultatif). */
+export const QUOTE_WORKS = ["couverture", "reparation", "fuite", "zinguerie", "isolation", "demoussage", "fenetres", "autre"] as const;
+export const QUOTE_WORK_LABELS: Record<(typeof QUOTE_WORKS)[number], string> = {
+  couverture: "Rénovation de toiture",
+  reparation: "Réparation de toiture",
+  fuite: "Fuite ou urgence",
+  zinguerie: "Zinguerie, gouttières",
+  isolation: "Isolation de toiture",
+  demoussage: "Nettoyage, démoussage",
+  fenetres: "Fenêtre de toit",
+  autre: "Autre projet",
+};
+
 export interface QuoteData {
   nom: string;
   telephone: string;
   email: string;
+  /** Facultatifs (formulaire de devis enrichi du 23/12/2026) ; vides si non renseignés. */
+  ville?: string;
+  travaux?: string;
   message: string;
 }
 
@@ -135,8 +151,15 @@ export function validateQuote(raw: unknown): ValidationResult<QuoteData> {
     nom: { required: true, min: 2, max: 80, pattern: NAME_PATTERN },
     telephone: { required: true, max: 25, kind: "phone" },
     email: { max: 254, kind: "email" },
+    ville: { max: 100, pattern: PLACE_PATTERN },
+    travaux: { max: 20, allowed: QUOTE_WORKS },
     message: { required: true, min: 5, max: 3000, multiline: true },
   });
+}
+
+/** Libellé lisible du type de travaux choisi (vide si non renseigné). */
+export function quoteWorkLabel(value: string | undefined): string {
+  return value && value in QUOTE_WORK_LABELS ? QUOTE_WORK_LABELS[value as keyof typeof QUOTE_WORK_LABELS] : "";
 }
 
 /** Message affiché au visiteur selon la raison (sans révéler les règles anti-spam). */

@@ -1,6 +1,6 @@
 import { Resend } from "resend";
 import { toHeaderSafe } from "@/lib/form-security/sanitize";
-import type { ContactData, QuoteData } from "@/lib/form-security/validation";
+import { quoteWorkLabel, type ContactData, type QuoteData } from "@/lib/form-security/validation";
 import { BUSINESS, PHONE_HREF, SITE_URL } from "@/lib/site";
 import {
   alert, button, emailContext, eyebrow, footerText, heading, highlight, infoCard, join, layout, link, messageBox,
@@ -199,6 +199,8 @@ export function buildQuoteEmail(data: QuoteData, ctx: EmailContext = emailContex
       { label: "Nom", value: data.nom },
       { label: "Téléphone", value: link(data.telephone, telHref(data.telephone)) },
       { label: "E-mail", value: data.email ? link(data.email, `mailto:${data.email}`) : "Non renseigné" },
+      { label: "Commune", value: data.ville || "Non renseignée" },
+      { label: "Travaux", value: quoteWorkLabel(data.travaux) || "Non précisés" },
       { label: "Reçue le", value: received },
     ]),
     spacer(24),
@@ -217,6 +219,8 @@ export function buildQuoteEmail(data: QuoteData, ctx: EmailContext = emailContex
       `Nom : ${data.nom}`,
       `Téléphone : ${data.telephone}`,
       `E-mail : ${data.email || "Non renseigné"}`,
+      `Commune : ${data.ville || "Non renseignée"}`,
+      `Travaux : ${quoteWorkLabel(data.travaux) || "Non précisés"}`,
       `Reçue le : ${received}`,
       "",
       "Projet :",

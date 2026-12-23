@@ -1,5 +1,6 @@
 import { after } from "next/server";
 import { sanitizeAttribution } from "@/lib/attribution";
+import { quoteWorkLabel } from "@/lib/form-security/validation";
 
 /**
  * Liaison avec CODE-V OS (l'outil de l'agence) :
@@ -25,7 +26,7 @@ const TIMEOUT_MS = 5000;
 // ─── Demandes des formulaires ──────────────────────────────────────────────
 
 export type LeadForm = "contact" | "devis";
-type LeadData = { nom: string; telephone: string; email: string; message: string; ville?: string; sujet?: string };
+type LeadData = { nom: string; telephone: string; email: string; message: string; ville?: string; sujet?: string; travaux?: string };
 
 const SUBJECT_LABELS: Record<string, string> = {
   urgence: "Urgence",
@@ -52,7 +53,7 @@ export function leadAttribution(raw: unknown): Record<string, string> | null {
 export function leadPayload(form: LeadForm, data: LeadData, pageUrl: string | null, attribution: unknown = null) {
   const origin = leadAttribution(attribution);
   const subject =
-    form === "devis" ? "Demande de devis" : `Contact : ${SUBJECT_LABELS[data.sujet ?? ""] ?? "demande"}`;
+    form === "devis" ? (quoteWorkLabel(data.travaux) ? `Demande de devis : ${quoteWorkLabel(data.travaux)}` : "Demande de devis") : `Contact : ${SUBJECT_LABELS[data.sujet ?? ""] ?? "demande"}`;
   return {
     name: data.nom,
     phone: data.telephone,

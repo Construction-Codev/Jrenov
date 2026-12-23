@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import JsonLd from "@/components/JsonLd";
 import ContactCta from "@/components/ContactCta";
+import { CallbackServiceSection } from "@/components/CallbackRequest";
 import GoogleReviews from "@/components/GoogleReviews";
 import LocalProjectGuidance from "@/components/LocalProjectGuidance";
 import { HUB_GUIDANCE } from "@/data/local-guidance";
@@ -303,6 +304,12 @@ export default async function LocalAreaPage({ params }: Props) {
         </div>
       </section>
 
+      <CallbackServiceSection
+        title={`Un couvreur vous rappelle à ${area.city}`}
+        description={`Fuite, tuiles déplacées, gouttières ou rénovation à ${area.city} : laissez votre nom et votre téléphone, un couvreur JRENOV vous recontacte pour en parler.`}
+        city={area.city}
+        askProject
+      />
       <LocalProjectGuidance slug={area.slug} />
       {area.sectionOrder.map((key) => renderSection(key, area))}
 
