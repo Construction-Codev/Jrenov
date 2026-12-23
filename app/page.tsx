@@ -22,6 +22,7 @@ interface EngagementItem {
   icon: LucideIcon;
   title: string;
   desc: string;
+  href?: string;
 }
 
 export const metadata: Metadata = pageMetadata({
@@ -34,7 +35,7 @@ const ENGAGEMENTS: EngagementItem[] = [
   { icon: Clock, title: "Intervention sous 24h", desc: "Pour les urgences et fuites" },
   { icon: Shield, title: "Garantie Décennale", desc: "Travaux assurés pendant 10 ans" },
   { icon: FileCheck, title: "Devis Gratuit", desc: "Sans engagement sous 24h" },
-  { icon: MapPin, title: "Basé à Décines-Charpieu", desc: "Lyon, métropole & ~50 km" },
+  { icon: MapPin, title: "Basé à Décines-Charpieu", desc: "Lyon, métropole & ~50 km", href: "/couvreur-decines-charpieu" },
 ];
 
 const INLINE_LINK = "text-amber-700 hover:text-amber-800 font-semibold underline decoration-amber-300 underline-offset-2";
@@ -97,7 +98,13 @@ export default function Home() {
                       <Icon className="w-6 h-6" />
                     </div>
                     <div>
-                      <p className="font-bold text-sm text-white">{item.title}</p>
+                      {item.href ? (
+                        <Link href={item.href} className="font-bold text-sm text-white hover:text-amber-400 underline decoration-amber-500/40 underline-offset-4 transition">
+                          {item.title}
+                        </Link>
+                      ) : (
+                        <p className="font-bold text-sm text-white">{item.title}</p>
+                      )}
                       <p className="text-xs text-slate-400">{item.desc}</p>
                     </div>
                   </div>

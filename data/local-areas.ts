@@ -22,6 +22,7 @@ export type LocalSectionKey =
   | "realisations"
   | "process"
   | "nearby"
+  | "guides"
   | "faq";
 
 export interface LocalFaq {
@@ -59,6 +60,8 @@ export interface LocalArea {
     nearbyTitle: string;
     nearbySlugs: string[];
   };
+  /** Articles du blog liés à la page (slugs de data/post.json). Facultatif. */
+  guides?: { title: string; intro: string; slugs: string[] };
   processIntro: string;
   nearby: { title: string; intro: string; cities: NearbyCity[] };
   faq: LocalFaq[];
@@ -69,77 +72,94 @@ export interface LocalArea {
 export const LOCAL_AREAS: LocalArea[] = [
   // ──────────────────────────────────────────────────────────────
   // DÉCINES-CHARPIEU — siège de Jrenov
+  // Page renforcée en décembre 2026 : la Search Console montrait que les recherches
+  // « … décines-charpieu » (rénovation, réparation, démoussage, zinguerie…) tombaient
+  // surtout sur l'accueil et les pages services. La page couvre désormais ces intentions.
   // ──────────────────────────────────────────────────────────────
   {
     slug: "couvreur-decines-charpieu",
     city: "Décines-Charpieu",
     postalCode: "69150",
     primaryKeyword: "couvreur Décines-Charpieu",
-    metaTitle: "Couvreur à Décines-Charpieu, entreprise locale",
+    metaTitle: "Couvreur à Décines-Charpieu (69150) – Toiture et zinguerie",
     metaDescription:
-      "Jrenov, couvreur installé à Décines-Charpieu : réparation, rénovation et fenêtres de toit. Décrivez votre besoin pour un diagnostic et un devis gratuit.",
-    h1: "Couvreur à Décines-Charpieu",
+      "Couvreur installé à Décines-Charpieu : réparation et rénovation de toit, fuite, démoussage, zinguerie, Velux. Intervention 7j/7, devis gratuit.",
+    h1: "Couvreur zingueur à Décines-Charpieu",
     heroBadge: "Siège de Jrenov · 69150 Décines-Charpieu",
     heroLead:
-      "C'est ici que Jrenov a son siège. Tuile déplacée, fuite au plafond, fenêtre de toit à changer ou couverture à refaire : votre couvreur est installé dans la commune.",
+      "Jrenov a son siège à Décines-Charpieu. Tuile déplacée, fuite au plafond, toit à démousser, gouttière à reprendre ou couverture à refaire : votre couvreur zingueur est installé dans la commune et se déplace 7j/7.",
     intro: {
-      title: "Une entreprise de couverture décinoise",
+      title: "Votre couvreur zingueur à Décines-Charpieu",
       paragraphs: [
         "Jrenov est une entreprise individuelle de couverture immatriculée en 2018 et domiciliée au 48 Ancien Chemin des Marais, à Décines-Charpieu. Les toitures de la commune sont donc celles dont nous sommes le plus proches : la visite de diagnostic, l'établissement du devis puis le suivi du chantier se font sans traverser l'agglomération.",
-        "Du secteur de Charpieu au centre-ville, en passant par les abords du Grand Large, nous intervenons sur des maisons individuelles comme sur de petits immeubles. Une réparation ponctuelle après un coup de vent, un entretien de couverture ou une réfection complète relèvent du même interlocuteur.",
+        "Nous prenons en charge l'ensemble des travaux de couverture d'une maison ou d'un petit immeuble : réparation de toiture après un coup de vent, recherche de fuite, rénovation du toit, démoussage et traitement des tuiles, zinguerie, fenêtres de toit et isolation. Un seul interlocuteur, du premier appel à la fin du chantier.",
+        "Du centre-ville à Charpieu, du Prainet à Montaberlet, des abords du Grand Large au secteur du stade, nous intervenons dans tous les quartiers de Décines-Charpieu, en maison individuelle comme en copropriété.",
       ],
     },
     context: {
       title: "Les toitures décinoises et leurs points sensibles",
       paragraphs: [
-        "Le bâti de Décines-Charpieu mêle pavillons, maisons anciennes des noyaux historiques et résidences plus récentes. Sur les maisons, on rencontre notamment des couvertures en tuiles mécaniques, comme sur la maison où nous avons remplacé trois fenêtres de toit en septembre 2026.",
-        "Quel que soit le matériau, les infiltrations naissent rarement au milieu d'un pan de toiture. Elles apparaissent plutôt aux jonctions : autour d'une fenêtre de toit, au pied d'une cheminée, le long d'une rive ou au faîtage. C'est donc par ces raccords que commence notre diagnostic.",
+        "Le bâti de Décines-Charpieu mêle maisons anciennes des noyaux historiques, pavillons et résidences plus récentes. Une grande partie des logements date des années 1950 à 1990 : sur ces maisons, la couverture d'origine, souvent en tuiles mécaniques, arrive à un âge où les tuiles deviennent poreuses, les faîtages au mortier se fissurent et l'absence d'écran sous toiture laisse passer l'eau au moindre défaut.",
+        "Quel que soit le matériau, les infiltrations naissent rarement au milieu d'un pan de toiture. Elles apparaissent plutôt aux jonctions : autour d'une fenêtre de toit, au pied d'une cheminée, le long d'une rive ou au faîtage. C'est donc par ces raccords que commence notre diagnostic, comme sur la maison où nous avons remplacé trois fenêtres de toit en septembre 2026.",
+        "Avant de proposer une rénovation complète, nous vérifions si une réparation ciblée suffit. Remplacer quelques tuiles, refaire un faîtage ou reprendre un abergement coûte bien moins cher qu'une réfection, quand l'état général de la couverture le permet.",
       ],
     },
     issues: {
       title: "Les demandes les plus courantes autour de notre siège",
       items: [
         {
-          title: "Fenêtre de toit qui vieillit mal",
-          text: "Bois qui grise, joints fatigués, raccords qui laissent passer l'eau : un ancien Velux se remplace par l'extérieur, en reprenant l'étanchéité avec la couverture.",
+          title: "Tuiles déplacées après un coup de vent",
+          text: "Une seule tuile glissée suffit à mouiller l'isolant des combles. Une intervention rapide, avec bâchage si besoin, limite les dégâts et évite une reprise plus lourde.",
         },
         {
-          title: "Tuiles déplacées après un coup de vent",
-          text: "Une seule tuile glissée suffit à mouiller l'isolant des combles. Une intervention rapide limite les dégâts et évite une reprise plus lourde.",
+          title: "Fuite au plafond ou dans les combles",
+          text: "Tache qui s'agrandit, goutte après chaque averse : nous cherchons l'origine réelle de l'infiltration avant de réparer, pour ne pas changer des tuiles au mauvais endroit.",
+        },
+        {
+          title: "Toiture couverte de mousse",
+          text: "Mousses et lichens retiennent l'humidité et fragilisent les tuiles. Un nettoyage suivi d'un traitement anti-mousse et, si besoin, d'un hydrofuge prolonge la vie de la couverture.",
+        },
+        {
+          title: "Fenêtre de toit qui vieillit mal",
+          text: "Bois qui grise, joints fatigués, raccords qui laissent passer l'eau : un ancien Velux se remplace par l'extérieur, en reprenant l'étanchéité avec la couverture.",
         },
         {
           title: "Abergement ou solin fissuré",
           text: "Mortier qui se fend au pied de la cheminée ou contre un mur : ces raccords se refont en zinc façonné pour retrouver une étanchéité durable.",
         },
+        {
+          title: "Gouttières qui débordent",
+          text: "Gouttière bouchée, pente mal réglée ou jonction percée : l'eau finit par couler le long de la façade. Nous réparons ou remplaçons gouttières et descentes.",
+        },
       ],
     },
     services: {
-      title: "Nos prestations à Décines-Charpieu",
+      title: "Nos travaux de couverture à Décines-Charpieu",
       intro: "Toutes nos prestations sont disponibles dans la commune de notre siège :",
       items: [
         {
           service: "couverture",
-          text: "Réparation de tuiles, réfection de faîtage, rénovation partielle ou complète de la couverture.",
+          text: "Réparation de toiture, remplacement de tuiles, réfection de faîtage et rénovation partielle ou complète du toit, avec pose d'un écran sous toiture lors d'une réfection.",
         },
         {
           service: "recherche-de-fuite",
           text: "Une infiltration signalée dans la commune se traite sans long trajet depuis notre siège : recherche de l'origine, bâchage si besoin, puis réparation.",
         },
         {
+          service: "demoussage",
+          text: "Nettoyage de toiture, démoussage, traitement anti-mousse et hydrofuge : l'entretien régulier qui évite que les tuiles ne se dégradent.",
+        },
+        {
+          service: "zinguerie",
+          text: "Travaux de zingueur : gouttières, chéneaux, noues, abergements de cheminée et habillage des rives en aluminium.",
+        },
+        {
           service: "fenetres-de-toit",
           text: "C'est à Décines-Charpieu qu'a eu lieu notre dernier remplacement de fenêtres de toit, sur une maison couverte en tuiles mécaniques.",
         },
         {
-          service: "zinguerie",
-          text: "Gouttières, chéneaux, noues, abergements de cheminée et habillage des rives.",
-        },
-        {
           service: "isolation",
-          text: "Isolation des combles perdus ou aménagés, et isolation par l'extérieur lors d'une réfection.",
-        },
-        {
-          service: "demoussage",
-          text: "Nettoyage de la couverture, traitement anti-mousse et hydrofuge.",
+          text: "Isolation des combles perdus ou aménagés, et isolation par l'extérieur lors d'une réfection de couverture.",
         },
       ],
     },
@@ -151,8 +171,20 @@ export const LOCAL_AREAS: LocalArea[] = [
       nearbyTitle: "Dans les communes voisines",
       nearbySlugs: [
         "habillage-bandeaux-rive-alu-meyzieu",
+        "demoussage-hydrofuge-tuiles-jonage",
         "isolation-combles-perdus-laine-roche-chassieu",
         "demoussage-toiture-ecologique-genas",
+        "nettoyage-toiture-fenetre-de-toit-bron",
+      ],
+    },
+    guides: {
+      title: "Nos conseils avant vos travaux de toiture",
+      intro: "Pour préparer votre demande, quelques articles utiles :",
+      slugs: [
+        "reparer-ou-renover-toiture-criteres-decision",
+        "tuiles-cassees-reparer-ou-refaire-toiture",
+        "fuite-toiture-apres-orage-premiers-reflexes",
+        "prix-renovation-toiture-m2-lyon-devis",
       ],
     },
     processIntro:
@@ -165,9 +197,11 @@ export const LOCAL_AREAS: LocalArea[] = [
         { name: "Meyzieu", slug: "couvreur-meyzieu" },
         { name: "Chassieu", slug: "couvreur-chassieu" },
         { name: "Genas", slug: "couvreur-genas" },
+        { name: "Jonage", slug: "couvreur-jonage" },
         { name: "Villeurbanne", slug: "couvreur-villeurbanne" },
         { name: "Vaulx-en-Velin", slug: "couvreur-vaulx-en-velin" },
         { name: "Bron", slug: "couvreur-bron" },
+        { name: "Lyon", slug: "couvreur-lyon" },
       ],
     },
     faq: [
@@ -175,6 +209,21 @@ export const LOCAL_AREAS: LocalArea[] = [
         question: "Où se trouve Jrenov à Décines-Charpieu ?",
         answer:
           `Le siège de l'entreprise est situé au 48 Ancien Chemin des Marais, 69150 Décines-Charpieu. Nous sommes joignables 7j/7, 24h/24 au ${BUSINESS.phoneDisplay}, y compris pour les urgences fuite.`,
+      },
+      {
+        question: "Intervenez-vous en urgence pour une fuite de toiture à Décines-Charpieu ?",
+        answer:
+          "Oui. Après un orage ou un coup de vent, nous pouvons d'abord mettre le toit hors d'eau (bâche, tuiles remises en place), puis revenir pour la réparation définitive une fois la cause de la fuite identifiée.",
+      },
+      {
+        question: "Faut-il refaire toute la toiture ou une réparation suffit-elle ?",
+        answer:
+          "Cela dépend de l'état général de la couverture. Si les tuiles sont saines et le support en bon état, une réparation ciblée suffit. Si les tuiles sont poreuses sur l'ensemble du toit ou si les fuites se multiplient, une rénovation devient plus économique à terme. Le diagnostic gratuit sert à trancher.",
+      },
+      {
+        question: "À quelle fréquence faut-il démousser sa toiture ?",
+        answer:
+          "Le plus souvent tous les cinq à dix ans selon l'exposition : un pan orienté au nord ou ombragé par des arbres se couvre de mousse plus vite. Un traitement hydrofuge après nettoyage ralentit le retour des mousses.",
       },
       {
         question: "Peut-on remplacer une fenêtre de toit sans refaire les finitions intérieures ?",
@@ -187,41 +236,57 @@ export const LOCAL_AREAS: LocalArea[] = [
           "Le diagnostic et le devis sont gratuits et sans engagement. Le devis détaille les travaux proposés pour que vous puissiez comparer sereinement.",
       },
     ],
-    sectionOrder: ["intro", "realisations", "context", "issues", "services", "process", "nearby", "faq"],
+    sectionOrder: ["intro", "issues", "services", "realisations", "context", "guides", "process", "nearby", "faq"],
   },
 
   // ──────────────────────────────────────────────────────────────
-  // MEYZIEU — angle : bas de toit, rives, zinguerie
+  // MEYZIEU — page généraliste « couvreur Meyzieu » (décembre 2026).
+  // Avant : angle « bas de toit / zinguerie » uniquement ; la Search Console montrait des
+  // recherches variées (réparation, nettoyage, fuite, rénovation, entreprise de couverture).
   // ──────────────────────────────────────────────────────────────
   {
     slug: "couvreur-meyzieu",
     city: "Meyzieu",
     postalCode: "69330",
     primaryKeyword: "couvreur Meyzieu",
-    metaTitle: "Couvreur à Meyzieu – Toiture, rives & zinguerie",
+    metaTitle: "Couvreur à Meyzieu (69330) – Toit, fuite, nettoyage, gouttières",
     metaDescription:
-      "Gouttières qui débordent, bandeaux abîmés ou toiture à réparer à Meyzieu ? Jrenov étudie vos travaux de couverture et de zinguerie. Devis gratuit.",
-    h1: "Couvreur à Meyzieu : toiture, rives et zinguerie",
-    heroBadge: "Commune voisine de notre siège",
+      "Couvreur à Meyzieu, à quelques minutes de notre siège de Décines : réparation de toiture, fuite, nettoyage et démoussage, gouttières et rives. Devis gratuit.",
+    h1: "Couvreur à Meyzieu : réparation de toiture",
+    heroBadge: "Meyzieu 69330 · à quelques minutes de notre siège",
     heroLead:
-      "Planches de rive qui pourrissent, bandeaux à repeindre sans cesse, gouttières fatiguées : à Meyzieu comme ailleurs, beaucoup de désordres de toiture commencent par le bas du toit.",
+      "Tuiles déplacées, fuite après un orage, toit couvert de mousse, gouttières ou rives abîmées : Jrenov, entreprise de couverture voisine installée à Décines-Charpieu, intervient à Meyzieu 7j/7.",
     intro: {
-      title: "Des voisins directs de Décines-Charpieu",
+      title: "Une entreprise de couverture voisine de Meyzieu",
       paragraphs: [
         "Meyzieu et Décines-Charpieu se partagent les rives du Grand Large et du canal de Jonage. Notre siège étant installé à Décines-Charpieu, les Majolans font partie de nos voisins les plus proches : quelques kilomètres seulement séparent l'entreprise de la plupart des chantiers de la commune.",
-        "En mai 2026, nous avons réalisé à Meyzieu l'habillage complet des bandeaux et des sous-faces d'une maison, en aluminium gris anthracite. Un chantier typique de ce que l'on appelle le « bas de toit », souvent négligé jusqu'à ce que le bois se dégrade.",
+        "Artisan couvreur zingueur, nous prenons en charge à Meyzieu la réparation de toiture, la recherche de fuite, le nettoyage et le démoussage des tuiles, la rénovation de la couverture, la zinguerie, les fenêtres de toit et l'isolation des combles. Le diagnostic et le devis sont gratuits.",
+        "Du centre-ville aux Plantées, du Mathiolan aux abords du Grand Large, nous intervenons dans tous les quartiers de la commune, sur des maisons individuelles comme sur de petits collectifs.",
       ],
     },
     context: {
-      title: "Le bas de toit, point faible des maisons individuelles",
+      title: "Les toitures de Meyzieu et leurs points faibles",
       paragraphs: [
-        "Sur une maison individuelle, les débords de toiture en bois — planches de rive, sous-faces, bandeaux — sont exposés à la pluie et au soleil. Sans peinture ou lasure régulière, le bois finit par se fendre puis pourrir, et l'eau peut alors atteindre les chevrons.",
-        "L'habillage en aluminium thermolaqué répond à ce problème : une fois les bois abîmés remplacés, les profilés recouvrent rives et sous-faces et suppriment la corvée de peinture. Le coloris se choisit pour s'accorder avec la façade et les menuiseries.",
+        "Meyzieu compte une large part de maisons individuelles, dont beaucoup ont été construites entre les années 1950 et 1990. Sur ces toits, les désordres les plus fréquents sont connus : tuiles qui deviennent poreuses, mousses sur les pans peu ensoleillés, faîtages au mortier qui se fissurent et absence d'écran sous toiture.",
+        "Le bas du toit est l'autre point sensible. Les débords en bois — planches de rive, sous-faces, bandeaux — sont exposés à la pluie et au soleil : sans peinture ou lasure régulière, le bois se fend puis pourrit, et l'eau peut atteindre les chevrons. C'est ce que nous avons traité en mai 2026 sur une maison de Meyzieu, avec un habillage en aluminium gris anthracite.",
+        "Avant tout devis, nous distinguons ce qui relève de l'entretien (nettoyage, remplacement de quelques tuiles, reprise d'une gouttière) de ce qui demande une rénovation. Refaire une couverture n'est proposé que lorsque les réparations ne suffisent plus.",
       ],
     },
     issues: {
       title: "Ce que nous traitons le plus souvent à Meyzieu",
       items: [
+        {
+          title: "Fuite de toiture",
+          text: "Plafond taché, goutte dans les combles après une averse : nous remontons jusqu'à l'origine de l'infiltration avant de réparer, et bâchons si l'urgence l'impose.",
+        },
+        {
+          title: "Tuiles cassées ou déplacées",
+          text: "Après un coup de vent ou une chute de branche, quelques tuiles suffisent à laisser entrer l'eau. Leur remplacement rapide évite d'abîmer l'isolant.",
+        },
+        {
+          title: "Toit encrassé et moussu",
+          text: "Mousses et lichens retiennent l'humidité. Un nettoyage de toiture suivi d'un traitement anti-mousse, voire d'un hydrofuge, protège durablement les tuiles.",
+        },
         {
           title: "Planches de rive abîmées",
           text: "Bois fendu, peinture qui s'écaille, pièces qui se détachent : il faut remplacer les éléments pourris avant tout habillage.",
@@ -237,16 +302,12 @@ export const LOCAL_AREAS: LocalArea[] = [
       ],
     },
     services: {
-      title: "Prestations proposées aux habitants de Meyzieu",
-      intro: "Zinguerie en tête, mais pas seulement :",
+      title: "Nos travaux de couverture à Meyzieu",
+      intro: "Les prestations que nous réalisons pour les habitants de Meyzieu :",
       items: [
         {
-          service: "zinguerie",
-          text: "Habillage de bandeaux et sous-faces, gouttières, chéneaux et descentes d'eau pluviale.",
-        },
-        {
           service: "couverture",
-          text: "Remplacement de tuiles, reprise des rives et des faîtages, rénovation de la couverture.",
+          text: "Réparation de toiture, remplacement de tuiles, reprise des rives et des faîtages, rénovation partielle ou complète du toit.",
         },
         {
           service: "recherche-de-fuite",
@@ -254,7 +315,15 @@ export const LOCAL_AREAS: LocalArea[] = [
         },
         {
           service: "demoussage",
-          text: "Nettoyage et traitement des tuiles pour limiter le retour des mousses.",
+          text: "Nettoyage de toiture et de tuiles, démoussage et traitement hydrofuge, comme sur les tuiles romanes de notre chantier voisin de Jonage.",
+        },
+        {
+          service: "zinguerie",
+          text: "Habillage de bandeaux et sous-faces en aluminium, gouttières, chéneaux et descentes d'eau pluviale.",
+        },
+        {
+          service: "fenetres-de-toit",
+          text: "Remplacement d'un ancien Velux ou création d'une fenêtre de toit, avec reprise de l'étanchéité sur la couverture.",
         },
         {
           service: "isolation",
@@ -267,23 +336,54 @@ export const LOCAL_AREAS: LocalArea[] = [
       intro:
         "Remplacement des planches de rive pourries puis habillage des bandeaux et sous-faces en aluminium, en trois jours :",
       localSlugs: ["habillage-bandeaux-rive-alu-meyzieu"],
-      nearbyTitle: "Chantiers à proximité",
-      nearbySlugs: ["remplacement-velux-ancien-decines", "demoussage-toiture-ecologique-genas"],
+      nearbyTitle: "Chantiers à proximité de Meyzieu",
+      nearbySlugs: [
+        "demoussage-hydrofuge-tuiles-jonage",
+        "remplacement-velux-ancien-decines",
+        "demoussage-toiture-ecologique-genas",
+        "isolation-combles-perdus-laine-roche-chassieu",
+      ],
+    },
+    guides: {
+      title: "Bien préparer vos travaux de toiture",
+      intro: "Nos articles pour y voir clair avant de demander un devis :",
+      slugs: [
+        "comment-detecter-fuite-toiture-lyon",
+        "gouttiere-deborde-fortes-pluies-causes-solutions",
+        "verifier-toiture-avant-hiver-checklist-lyon",
+        "choisir-couvreur-lyon-verifier-devis-assurance",
+      ],
     },
     processIntro:
-      "Pour un projet de zinguerie à Meyzieu, la visite sert surtout à mesurer le linéaire de rives et de gouttières et à vérifier l'état des bois avant d'établir le devis.",
+      "À Meyzieu, la visite sert à vérifier l'état des tuiles, des faîtages, des rives et des gouttières avant d'établir un devis détaillé, gratuit et sans engagement.",
     nearby: {
       title: "Communes proches de Meyzieu",
       intro: "Nous intervenons aussi dans les communes qui entourent Meyzieu :",
       cities: [
         { name: "Décines-Charpieu", slug: "couvreur-decines-charpieu" },
-        { name: "Genas", slug: "couvreur-genas" },
-        { name: "Chassieu", slug: "couvreur-chassieu" },
         { name: "Jonage", slug: "couvreur-jonage" },
         { name: "Pusignan", slug: "couvreur-pusignan" },
+        { name: "Genas", slug: "couvreur-genas" },
+        { name: "Chassieu", slug: "couvreur-chassieu" },
+        { name: "Vaulx-en-Velin", slug: "couvreur-vaulx-en-velin" },
       ],
     },
     faq: [
+      {
+        question: "Jrenov est-il loin de Meyzieu ?",
+        answer:
+          `Non : notre siège se trouve à Décines-Charpieu, commune limitrophe. Nous sommes joignables 7j/7, 24h/24 au ${BUSINESS.phoneDisplay}, y compris pour une fuite.`,
+      },
+      {
+        question: "Que faire en cas de fuite de toiture à Meyzieu ?",
+        answer:
+          "Protégez d'abord l'intérieur (bassine, meubles déplacés), puis appelez-nous. Nous pouvons mettre le toit hors d'eau rapidement, puis revenir réparer une fois l'origine de la fuite identifiée.",
+      },
+      {
+        question: "Quand faut-il faire nettoyer sa toiture ?",
+        answer:
+          "Dès que la mousse forme un tapis sur les tuiles ou que les gouttières se remplissent de débris. Selon l'exposition, un nettoyage avec traitement tous les cinq à dix ans suffit en général.",
+      },
       {
         question: "Pourquoi habiller ses bandeaux en aluminium plutôt que les repeindre ?",
         answer:
@@ -295,17 +395,12 @@ export const LOCAL_AREAS: LocalArea[] = [
           "Oui, dès qu'elles sont pourries. Sur notre chantier de Meyzieu, les planches de rive dégradées ont d'abord été remplacées ; l'habillage ne doit jamais masquer un bois qui continue de se dégrader.",
       },
       {
-        question: "Combien de temps dure un habillage de bandeaux et sous-faces ?",
+        question: "Le devis pour une réparation de toiture à Meyzieu est-il payant ?",
         answer:
-          "Le chantier de Meyzieu a duré trois jours. La durée dépend surtout du linéaire à traiter, de la hauteur et de l'accès à la façade.",
-      },
-      {
-        question: "Jrenov est-il loin de Meyzieu ?",
-        answer:
-          `Non : notre siège se trouve à Décines-Charpieu, commune limitrophe. Pour une fuite, appelez le ${BUSINESS.phoneDisplay}.`,
+          "Non. La visite de diagnostic et le devis sont gratuits et sans engagement, que les travaux portent sur quelques tuiles ou sur toute la couverture.",
       },
     ],
-    sectionOrder: ["intro", "context", "issues", "realisations", "services", "process", "faq", "nearby"],
+    sectionOrder: ["intro", "issues", "services", "realisations", "context", "guides", "process", "faq", "nearby"],
   },
 
   // ──────────────────────────────────────────────────────────────

@@ -10,6 +10,7 @@ import {
   ArrowRight,
   HelpCircle,
   ShieldCheck,
+  BookOpen,
 } from "lucide-react";
 import JsonLd from "@/components/JsonLd";
 import ContactCta from "@/components/ContactCta";
@@ -20,7 +21,7 @@ import { HUB_GUIDANCE } from "@/data/local-guidance";
 import { RealisationCard, RealisationCompactCard } from "@/components/RealisationCard";
 import { BUSINESS, pageMetadata, PHONE_HREF } from "@/lib/site";
 import { getService } from "@/lib/services";
-import { getRealisation, type Realisation } from "@/lib/content";
+import { getRealisation, posts, type Realisation } from "@/lib/content";
 import { LOCAL_AREAS, getLocalArea, validateLocalAreas, type LocalArea } from "@/lib/local-areas";
 import { localPageJsonLd } from "@/lib/structured-data";
 import type { LocalSectionKey } from "@/data/local-areas";
@@ -236,6 +237,42 @@ function renderSection(key: LocalSectionKey, area: LocalArea): ReactNode {
           </Link>
         </section>
       );
+
+    case "guides": {
+      if (!area.guides) return null;
+      const guides = area.guides.slugs
+        .map((slug) => posts.find((post) => post.slug === slug))
+        .filter((post): post is (typeof posts)[number] => Boolean(post));
+      if (guides.length === 0) return null;
+      return (
+        <section key={key} className="py-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full">
+          <SectionHeading eyebrow="Conseils" title={area.guides.title} />
+          <p className="text-slate-600 text-sm sm:text-base mb-6">{area.guides.intro}</p>
+          <ul className="grid sm:grid-cols-2 gap-4">
+            {guides.map((post) => (
+              <li key={post.slug}>
+                <Link
+                  href={`/blog/${post.slug}`}
+                  className="h-full bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-amber-300 transition flex gap-3"
+                >
+                  <BookOpen className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+                  <span className="space-y-1">
+                    <span className="block font-bold text-slate-900">{post.title}</span>
+                    <span className="block text-xs sm:text-sm text-slate-600 leading-relaxed">{post.excerpt}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link
+            href="/blog"
+            className="mt-6 text-amber-700 hover:text-amber-700 text-sm font-bold inline-flex items-center gap-1 transition"
+          >
+            Tous nos conseils toiture <ArrowRight className="w-4 h-4" />
+          </Link>
+        </section>
+      );
+    }
 
     case "faq":
       return (
