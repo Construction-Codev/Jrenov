@@ -100,6 +100,11 @@ describe("Routes des réalisations et données structurées", () => {
       expect(graph[1].provider?.["@id"]).toBe(BUSINESS_ID);
       expect(graph[1]).not.toHaveProperty("address");
     }
+    expect(business.identifier).toContainEqual({ "@type": "PropertyValue", propertyID: "SIRET", value: "84172123600013" });
+    expect(business.sameAs).toContain(business.hasMap);
+    const decines = LOCAL_AREAS.find((area) => area.slug === "couvreur-decines-charpieu")!;
+    const faq = localPageJsonLd(decines).find((node) => node["@type"] === "FAQPage") as { mainEntity: { name: string }[] };
+    expect(faq.mainEntity.map((q) => q.name)).toEqual(decines.faq.map((q) => q.question));
     const schema = realisationJsonLd(realisations[0], [SERVICES[0]]);
     expect(schema.about[0]["@id"]).toBe(`${SITE_URL}/services/couverture#service`);
     expect(JSON.stringify(business)).not.toMatch(/aggregateRating|review|priceRange/);
