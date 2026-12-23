@@ -103,6 +103,11 @@ describe("validateQuote", () => {
     expect(validateQuote({ ...quote, [field]: "" })).toMatchObject({ ok: false, reason: "missing_field", field });
   });
 
+  it("accepte la commune et le type de travaux, refuse un type inconnu", () => {
+    expect(validateQuote({ ...quote, ville: "Meyzieu", travaux: "zinguerie" })).toMatchObject({ ok: true, data: { ville: "Meyzieu", travaux: "zinguerie" } });
+    expect(validateQuote({ ...quote, travaux: "piscine" })).toMatchObject({ ok: false, reason: "invalid_field", field: "travaux" });
+  });
+
   it("refuse un message trop long ou malveillant", () => {
     expect(validateQuote({ ...quote, message: "a".repeat(3001) })).toMatchObject({ ok: false, field: "message" });
     expect(validateQuote({ ...quote, message: "<script>x</script>" })).toMatchObject({ ok: false, reason: "injection" });

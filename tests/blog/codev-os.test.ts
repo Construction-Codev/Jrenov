@@ -42,6 +42,10 @@ describe("transmission des demandes à l'Agent Leads", () => {
     ).toEqual({ name: "Jean Dupont", phone: "06 12 34 56 78", subject: "Demande de devis", message: "Fuite sur la toiture" });
 
     expect(
+      leadPayload("devis", { nom: "Jean Dupont", telephone: "06 12 34 56 78", email: "", ville: "Meyzieu", travaux: "fuite", message: "Fuite sur la toiture" }, null)
+    ).toEqual({ name: "Jean Dupont", phone: "06 12 34 56 78", city: "Meyzieu", subject: "Demande de devis : Fuite ou urgence", message: "Fuite sur la toiture" });
+
+    expect(
       leadPayload(
         "contact",
         { nom: "Marie", telephone: "0612345678", email: "marie@exemple.fr", ville: "Meyzieu", sujet: "demoussage", message: "Démoussage svp" },
