@@ -28,10 +28,18 @@ export function businessJsonLd() {
     telephone: BUSINESS.phoneE164,
     email: BUSINESS.email,
     foundingDate: BUSINESS.foundingDate,
+    founder: { "@type": "Person", name: BUSINESS.founder },
+    identifier: [
+      { "@type": "PropertyValue", propertyID: "SIRET", value: BUSINESS.siret },
+      { "@type": "PropertyValue", propertyID: "SIREN", value: BUSINESS.siren },
+    ],
+    isicV4: "4391",
     address: {
       "@type": "PostalAddress",
       ...BUSINESS.address,
     },
+    geo: { "@type": "GeoCoordinates", ...BUSINESS.geo },
+    hasMap: BUSINESS.googleMapsUrl,
     openingHoursSpecification: [
       {
         "@type": "OpeningHoursSpecification",
@@ -103,8 +111,22 @@ export function localPageJsonLd(area: {
   city: string;
   metaTitle: string;
   metaDescription: string;
+  faq?: { question: string; answer: string }[];
 }) {
   const url = absoluteUrl(`/${area.slug}`);
+  // FAQPage généré depuis les questions affichées sur la page (même tableau).
+  const faq = area.faq?.length
+    ? [{
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        mainEntity: area.faq.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: { "@type": "Answer", text: item.answer },
+        })),
+      }]
+    : [];
   return [
     {
       "@context": "https://schema.org",
@@ -127,7 +149,8 @@ export function localPageJsonLd(area: {
       provider: { "@id": BUSINESS_ID },
       areaServed: { "@type": "City", name: area.city },
     },
-  ];
+    ...faq,
+  ] as const;
 }
 
 /** Article de blog : uniquement les champs réellement disponibles (pas d'image). */

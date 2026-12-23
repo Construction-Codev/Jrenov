@@ -17,6 +17,11 @@ export const BUSINESS = {
   founder: "Jason Robba",
   // Date d'immatriculation indiquée dans les mentions légales (07/05/2018)
   foundingDate: "2018-05-07",
+  // Identifiants légaux (mentions légales). Une société homonyme « JRENOV » existe
+  // ailleurs en France : le SIRET lève l'ambiguïté pour Google et les assistants IA.
+  siren: "841721236",
+  siret: "84172123600013",
+  naf: "43.91B",
   // Numéro unique de l'entreprise : toujours passer par ces champs ou PHONE_HREF
   phoneDisplay: "07 61 24 27 93",
   phoneE164: "+33761242793",
@@ -34,7 +39,11 @@ export const BUSINESS = {
     opens: "00:00",
     closes: "23:59",
   },
+  // Fiche Google de l'établissement de Décines-Charpieu (position relevée sur Google Maps).
+  googleMapsUrl: "https://www.google.com/maps?cid=8300035204303518752",
+  geo: { latitude: 45.784946, longitude: 4.960848 },
   sameAs: [
+    "https://www.google.com/maps?cid=8300035204303518752",
     "https://www.facebook.com/profile.php?id=61593675344403",
     "https://instagram.com/jrenov69",
   ],

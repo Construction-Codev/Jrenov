@@ -186,6 +186,21 @@ export const LOCAL_AREAS: LocalArea[] = [
         answer:
           "Le diagnostic et le devis sont gratuits et sans engagement. Le devis détaille les travaux proposés pour que vous puissiez comparer sereinement.",
       },
+      {
+        question: "Que faire en cas de fuite de toiture à Décines-Charpieu ?",
+        answer:
+          `Appelez le ${BUSINESS.phoneDisplay}, joignable 7j/7 et 24h/24, ou laissez votre numéro dans le formulaire de rappel en haut de cette page. En attendant, placez un récipient sous la fuite et coupez l'électricité de la pièce si l'eau approche d'un plafonnier. Notre siège étant dans la commune, nous pouvons venir rapidement pour une mise hors d'eau (bâchage ou remplacement des tuiles en cause), puis vous remettre un devis pour la réparation durable.`,
+      },
+      {
+        question: "Quels sont les délais pour un devis ou des travaux ?",
+        answer:
+          "Pour une fuite, nous cherchons d'abord à mettre le toit hors d'eau au plus vite. Pour les autres travaux, la visite de diagnostic est fixée avec vous, puis le devis détaillé vous est remis par écrit. La date du chantier dépend de son ampleur et de la météo ; elle est indiquée avant votre accord.",
+      },
+      {
+        question: "Comment être sûr de contacter le bon Jrenov ?",
+        answer:
+          `Jrenov est l'entreprise de couverture de M. Jason Robba, immatriculée en 2018 (SIRET 841 721 236 00013, code NAF 43.91B) et installée au 48 Ancien Chemin des Marais, 69150 Décines-Charpieu. Son seul numéro est le ${BUSINESS.phoneDisplay}. Une autre société portant le même nom existe ailleurs en France, sans lien avec nous.`,
+      },
     ],
     sectionOrder: ["intro", "realisations", "context", "issues", "services", "process", "nearby", "faq"],
   },
